@@ -51,9 +51,29 @@ export class Renderer {
     this.ctx = ctx;
   }
 
+  /** Plafond de densité de pixels, abaissé automatiquement si l'appareil peine. */
+  private dprCap = 2;
+  private slowTime = 0;
+  private lastSize: [number, number, number, number] = [1, 1, 0, 0];
+
+  /** Qualité adaptative : si les images durent trop longtemps, on réduit la résolution interne. */
+  monitor(dt: number): void {
+    this.slowTime = dt > 1 / 40 ? this.slowTime + dt : Math.max(0, this.slowTime - dt * 0.5);
+    if (this.slowTime > 2 && this.dprCap > 1) {
+      this.dprCap = Math.max(1, this.dprCap - 0.5);
+      this.slowTime = 0;
+      this.resize(...this.lastSize);
+    }
+  }
+
+  get pixelRatio(): number {
+    return this.dpr;
+  }
+
   resize(cssW: number, cssH: number, topPad: number, bottomPad: number): void {
-    // Sur mobile, on limite la densité de pixels à 2 pour garder 60 i/s.
-    this.dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+    this.lastSize = [cssW, cssH, topPad, bottomPad];
+    // Sur mobile, on limite la densité de pixels pour garder 60 i/s.
+    this.dpr = Math.min(this.dprCap, globalThis.devicePixelRatio || 1);
     this.w = cssW;
     this.h = cssH;
     this.canvas.width = Math.round(cssW * this.dpr);

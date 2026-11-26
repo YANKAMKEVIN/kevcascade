@@ -1,0 +1,67 @@
+# Kevcascade
+
+Puzzle physique à réactions en chaîne, jouable sur ordinateur et sur mobile (tactile).
+
+La nuit, dans le grenier d'un vieil horloger-jouetier, Lumi, une petite bille de verre lumineuse, roule de diorama en diorama pour rallumer les lanternes. Tu poses des **planches**, des **ressorts** et des **ventilateurs** dans les zones lumineuses, puis tu appuies sur **Lancer** : dominos, boutons, trappes, bascules et pétards à mèche s'enchaînent. Chaque lanterne allumée vaut une étoile, et deux étincelles cachées sur le bon chemin donnent les deux autres.
+
+**Jouer : https://yankamkevin.github.io/kevcascade/**
+
+## Contenu
+
+- 24 niveaux faits main, en 3 mondes : *L'Établi* (planches, dominos, trappes, bascules), *Le Jardin d'horlogerie* (ressorts, ventilateurs, interrupteurs), *Les Toits de lune* (pétards, mèches, grandes cascades).
+- Physique Box2D (planck.js), pas fixe de 1/60 s, entièrement déterministe.
+- Retour « juteux » : traînée lumineuse, particules, secousses à l'explosion, ralenti à l'approche de la lanterne, vibrations sur mobile.
+- Sons et musique 100 % synthétisés (WebAudio) : chaque domino joue la note suivante d'une gamme pentatonique, la réaction devient une mélodie.
+- Sauvegarde automatique : progression, étoiles, et pièces posées sur chaque niveau (brouillon).
+
+## Qualité
+
+| Exigence | Ce qui est en place |
+| --- | --- |
+| Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur pur sans DOM (`src/core`), rendu, audio et interface séparés ; ESLint limite chaque fichier à 450 lignes. |
+| Tests nombreux | 206 tests Vitest : chaque niveau est vérifié (structure, solution légale, 3 étoiles, échec sans pièce, robustesse à ±1 % de gravité, déterminisme), plus la physique, l'atelier, la pose, la sauvegarde, la progression. |
+| Parcours complet automatisé | Playwright joue **les 24 niveaux à la souris**, du titre jusqu'à 72/72 étoiles, en glissant les pièces et en les tournant avec les boutons, comme un joueur. Scénarios mobiles (Pixel 7) : brouillon et progression conservés après rechargement, échec puis retour à l'atelier, sauvegarde corrompue. |
+| CI qui bloque | `.github/workflows/ci.yml` : types, lint, tests, build, budget de poids, puis Playwright bureau + mobile. Le déploiement Pages (`pages.yml`) ne part que si la CI passe. |
+| Sauvegarde robuste | Format versionné (v2) avec migrations (v1), somme de contrôle FNV-1a, copie de secours de la dernière sauvegarde saine, nettoyage défensif de toute valeur inattendue, fonctionnement sans stockage (navigation privée). |
+| Performance mobile | Canvas 2D sans filtres coûteux, densité de pixels plafonnée à 2 puis abaissée automatiquement si l'appareil peine, particules en pool fixe, simulation à pas fixe découplée de l'affichage, aucun fichier son à charger. |
+| Direction artistique | Diorama de papier et de bois sous une lumière d'atelier : palette commune (bleu nuit, bois miel, laiton, lumière ambre), illustrations peintes générées pour le jeu avec un « ADN » de style verrouillé (voir `art/`). |
+
+## Commandes
+
+```bash
+npm ci
+npm run dev        # serveur de développement
+npm run check      # types + lint + tests + build
+npm run e2e        # parcours Playwright (lance build + preview)
+```
+
+Outils de conception des niveaux (Node + tsx) :
+
+```bash
+npx tsx scripts/lab.ts 2-4            # simule un niveau, trace le trajet, écrit un SVG de contrôle
+npx tsx scripts/search.ts 2-4 5000    # recherche aléatoire de solutions (mesure la difficulté)
+npx tsx scripts/robust.ts 2-4         # robustesse de la solution aux variations de gravité
+npx tsx scripts/sparks.ts             # place les étincelles sur le trajet de la solution
+```
+
+## Architecture
+
+```
+src/
+  core/            logique pure, testée sans navigateur
+    types.ts         schéma des niveaux
+    geometry.ts      dimensions, réglages physiques, géométrie
+    physics/         construction du monde planck.js
+    sim/             simulation : déclencheurs, mèches, verdict, événements
+    levels/          niveaux faits main (+ kit d'écriture)
+    placement.ts     règles de pose (zones, grille, stock, chevauchements)
+    editor.ts        poser / déplacer / tourner / retirer
+    progress.ts      étoiles, déblocage
+    save/            sauvegarde versionnée
+  render/          rendu Canvas 2D, particules, caméra, illustrations
+  audio/           sons et musique synthétisés
+  ui/              écrans et interface de partie (DOM léger, sans framework)
+  game/            boucle, navigation, partie
+```
+
+Œuvre originale : personnages, mondes et illustrations créés pour ce jeu.

@@ -55,7 +55,10 @@ export class App {
   private loop(t: number): void {
     const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 1 / 60;
     this.last = t;
-    this.play?.update(dt);
+    if (this.play) {
+      this.play.update(dt);
+      this.renderer.monitor(dt);
+    }
     requestAnimationFrame((n) => this.loop(n));
   }
 
