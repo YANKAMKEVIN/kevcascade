@@ -5,7 +5,7 @@ import type { Placement, PieceKind } from '../src/core/types';
 const [id, js, mx, my] = process.argv.slice(2);
 let L = LEVELS.find(l => l.id === id)!;
 if (mx) { let done = false; L = { ...L, entities: L.entities.map(e => { if (!done && e.type === 'ball') { done = true; return { ...e, x: Number(mx), y: Number(my) }; } return e; }) }; }
-const pl: Placement[] = js ? (JSON.parse(js) as [PieceKind, number, number, number][]).map(([kind, x, y, angle]) => ({ kind, x, y, angle })) : L.solution;
+const pl: readonly Placement[] = js ? (JSON.parse(js) as [PieceKind, number, number, number][]).map(([kind, x, y, angle]) => ({ kind, x, y, angle })) : L.solution;
 const s = new Simulation(L, pl); s.launch();
 let i = 0;
 while (s.outcome === 'running' && i < 1900) {
