@@ -1,10 +1,12 @@
-# Kevcascade
+# Mécanimo
 
 Puzzle physique à réactions en chaîne, jouable sur ordinateur et sur mobile (tactile).
 
 La nuit, dans le grenier d'un vieil horloger-jouetier, Lumi, une petite bille de verre lumineuse, roule de diorama en diorama pour rallumer les lanternes. Tu poses des **planches**, des **ressorts** et des **ventilateurs** dans les zones lumineuses, puis tu appuies sur **Lancer** : dominos, boutons, trappes, bascules et pétards à mèche s'enchaînent. Chaque lanterne allumée vaut une étoile, et deux étincelles cachées sur le bon chemin donnent les deux autres.
 
 **Jouer : https://yankamkevin.github.io/kevcascade/**
+
+(Le dépôt et l'adresse gardent le nom de travail « kevcascade » pour ne pas casser les liens.)
 
 ## Contenu
 

@@ -9,14 +9,14 @@ export function titleScreen(save: SaveData, a: { play(): void; map(): void; sett
   const el = h(
     'div',
     { class: 'screen title-screen', 'data-testid': 'title' },
-    h('div', {}, h('h1', { class: 'logo' }, 'Kevcascade'), h('p', { class: 'tagline' }, 'Place, lance… et regarde la réaction en chaîne rallumer les lanternes.')),
+    h('div', {}, h('h1', { class: 'logo' }, 'Mécanimo'), h('p', { class: 'tagline' }, 'Place, lance… et regarde la réaction en chaîne rallumer les lanternes.')),
     h(
       'div',
       { class: 'title-actions' },
       h('button', { class: 'btn go', onclick: a.play, 'data-testid': 'play' }, started ? 'Continuer' : 'Jouer'),
       h('button', { class: 'btn secondary', onclick: a.map, 'data-testid': 'open-map' }, 'Niveaux'),
       h('button', { class: 'btn secondary', onclick: a.settings }, 'Réglages'),
-      h('p', { class: 'credit' }, `Kevcascade · ${totalStars(save).got} / ${totalStars(save).max} étoiles`),
+      h('p', { class: 'credit' }, `Mécanimo · ${totalStars(save).got} / ${totalStars(save).max} étoiles`),
     ),
   );
   el.style.backgroundImage = 'url(assets/fond_titre.webp)';

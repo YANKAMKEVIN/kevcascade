@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Kevcascade — puzzle physique à réactions en chaîne",
+  "description": "Mécanimo — puzzle physique à réactions en chaîne",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

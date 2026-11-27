@@ -1,6 +1,6 @@
 {
-  "name": "Kevcascade",
-  "short_name": "Kevcascade",
+  "name": "Mécanimo",
+  "short_name": "Mécanimo",
   "description": "Puzzle physique à réactions en chaîne",
   "start_url": "./",
   "display": "standalone",

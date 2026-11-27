@@ -1,5 +1,5 @@
 /**
- * Schéma des niveaux de Kevcascade.
+ * Schéma des niveaux de Mécanimo.
  * Repère : x vers la droite, y vers le BAS (comme l'écran), unités en mètres.
  * Le plateau mesure WORLD_W × WORLD_H. Les angles sont en degrés, sens horaire.
  */

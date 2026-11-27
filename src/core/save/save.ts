@@ -10,6 +10,7 @@ import { validatePlacements } from '../placement';
 import { PIECE_KINDS, type Placement, type PieceKind } from '../types';
 
 export const SAVE_VERSION = 2;
+// Clés héritées du nom de travail « Kevcascade » : conservées pour garder les sauvegardes existantes.
 export const SAVE_KEY = 'kevcascade.save';
 export const BACKUP_KEY = 'kevcascade.save.bak';
 
