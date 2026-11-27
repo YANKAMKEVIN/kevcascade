@@ -25,6 +25,19 @@ export interface HudView {
 const PIECE_IMG: Record<PieceKind, string> = { plank: 'planche', spring: 'ressort', fan: 'ventilateur' };
 const PIECE_LABEL: Record<PieceKind, string> = { plank: 'Planche', spring: 'Ressort', fan: 'Ventilateur' };
 
+const PIECE_SVG: Record<PieceKind, string> = {
+  plank: '<svg viewBox="0 0 52 52"><rect x="4" y="21" width="44" height="10" rx="3" fill="#e6b070" stroke="#8a5f3a" stroke-width="2" transform="rotate(-20 26 26)"/></svg>',
+  spring: '<svg viewBox="0 0 52 52"><rect x="10" y="12" width="32" height="8" rx="3" fill="#ff6b5b"/><path d="M16 22 L36 26 L16 30 L36 34 L16 38 L36 42" fill="none" stroke="#d9a441" stroke-width="3"/></svg>',
+  fan: '<svg viewBox="0 0 52 52"><circle cx="20" cy="26" r="13" fill="#d9a441" stroke="#8a5f3a" stroke-width="2"/><path d="M34 20h12M34 26h14M34 32h12" stroke="#4fd1c5" stroke-width="3" stroke-linecap="round"/></svg>',
+};
+
+/** Illustration de la pièce, avec un repli vectoriel si l'image n'est pas disponible. */
+function pieceIcon(k: PieceKind): HTMLElement {
+  const img = h('img', { src: `assets/${PIECE_IMG[k]}.webp`, alt: '', draggable: 'false' });
+  img.addEventListener('error', () => img.replaceWith(h('span', { class: 'piece-svg', html: PIECE_SVG[k] })));
+  return img;
+}
+
 export class Hud {
   private readonly els: HTMLElement[] = [];
   private readonly pieceEls = new Map<PieceKind, { el: HTMLElement; count: HTMLElement }>();
@@ -59,7 +72,7 @@ export class Hud {
       const el = h(
         'div',
         { class: 'piece', role: 'button', 'aria-label': PIECE_LABEL[k], title: `${PIECE_LABEL[k]} — glisse-la sur le plateau`, 'data-testid': `piece-${k}` },
-        h('img', { src: `assets/${PIECE_IMG[k]}.webp`, alt: '', draggable: 'false' }),
+        pieceIcon(k),
         count,
       );
       el.addEventListener('pointerdown', (e) => act.startDrag(k, e));
