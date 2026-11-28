@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+    "check": "npm run typecheck && npm run lint && npm run sizes && npm run test && npm run build",
+    "sizes": "node scripts/check-sizes.mjs 400"
   },
   "dependencies": {
     "planck": "1.5.1"
