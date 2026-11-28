@@ -9,11 +9,19 @@ export type AssetName = (typeof SPRITES)[number] | (typeof BACKGROUNDS)[number];
 export class Assets {
   private images = new Map<AssetName, HTMLImageElement>();
   private loaded = new Set<AssetName>();
+  private requested = 0;
+  private settled = 0;
+
+  /** Toutes les illustrations demandées ont fini de charger (ou échoué) : lu par les captures de référence. */
+  get ready(): boolean {
+    return this.settled === this.requested;
+  }
 
   constructor(private readonly base = 'assets/') {}
 
   load(names: readonly AssetName[]): Promise<void> {
     if (typeof Image === 'undefined') return Promise.resolve();
+    this.requested += names.length;
     return Promise.all(
       names.map(
         (n) =>
@@ -22,9 +30,13 @@ export class Assets {
             img.decoding = 'async';
             img.onload = () => {
               this.loaded.add(n);
+              this.settled++;
               resolve();
             };
-            img.onerror = () => resolve();
+            img.onerror = () => {
+              this.settled++;
+              resolve();
+            };
             img.src = `${this.base}${n}.webp`;
             this.images.set(n, img);
           }),

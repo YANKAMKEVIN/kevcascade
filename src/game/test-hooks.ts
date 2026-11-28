@@ -7,6 +7,7 @@ export interface KevcascadeProbe {
   current(): { id: string; mode: string; outcome: string; placements: { kind: string; x: number; y: number; angle: number }[]; sparks: number; time: number; selected: number } | null;
   paused(): boolean;
   pixelRatio(): number;
+  assetsReady(): boolean;
   screenOf(x: number, y: number): { x: number; y: number } | null;
   solution(id: string): { kind: string; x: number; y: number; angle: number }[];
   save(): unknown;
@@ -24,6 +25,7 @@ export function installTestHooks(app: App): void {
     save: () => app.save.get(),
     paused: () => app.isPaused,
     pixelRatio: () => app.renderer.pixelRatio,
+    assetsReady: () => app.assets.ready,
   };
   (globalThis as unknown as { __kevcascade: KevcascadeProbe }).__kevcascade = probe;
 }

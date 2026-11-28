@@ -9,6 +9,7 @@ type Probe = {
   save(): { levels: Record<string, { solved: boolean; stars: number }>; settings: Record<string, boolean> };
   paused(): boolean;
   pixelRatio(): number;
+  assetsReady(): boolean;
 };
 declare global {
   interface Window {
