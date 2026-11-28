@@ -22,7 +22,7 @@ function trace(level: LevelDef, placements: readonly Placement[], interleave?: S
   const events: string[] = [];
   let steps = 0;
   while (s.outcome === 'running' && steps < 2000) {
-    const ev: SimEvent[] = s.step();
+    const ev: readonly SimEvent[] = s.step();
     // Une autre simulation qui avance en même temps ne doit rien changer (aucun état global partagé).
     interleave?.step();
     steps++;

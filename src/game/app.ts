@@ -7,6 +7,7 @@ import { browserStorage } from '../core/save/storage';
 import { Assets, BACKGROUNDS, SPRITES } from '../render/assets';
 import { Renderer } from '../render/renderer';
 import { mapScreen, settingsModal, titleScreen } from '../ui/screens';
+import { watchVisibility } from './lifecycle';
 import { Play } from './play';
 
 const MUSIC_ROOT: Record<string, number> = { etabli: 220, jardin: 196, toits: 174.61 };
@@ -19,6 +20,12 @@ export class App {
   play: Play | null = null;
   private screen: HTMLElement | null = null;
   private last = 0;
+  private paused = false;
+
+  /** Boucle en pause (onglet caché) : lu par le parcours automatisé. */
+  get isPaused(): boolean {
+    return this.paused;
+  }
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -31,8 +38,16 @@ export class App {
     void this.assets.load([...SPRITES, ...BACKGROUNDS]);
     window.addEventListener('resize', () => this.resize());
     window.visualViewport?.addEventListener('resize', () => this.resize());
-    document.addEventListener('visibilitychange', () => {
-      this.last = performance.now();
+    watchVisibility(document, {
+      pause: () => {
+        this.paused = true;
+        this.sfx.suspend();
+      },
+      resume: () => {
+        this.paused = false;
+        this.last = 0;
+        this.sfx.resume();
+      },
     });
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -44,7 +59,8 @@ export class App {
   private loop(t: number): void {
     const dt = this.last ? Math.min(0.05, (t - this.last) / 1000) : 1 / 60;
     this.last = t;
-    if (this.play) {
+    // Onglet caché : ni simulation ni rendu (certains navigateurs continuent d'appeler rAF à bas régime).
+    if (this.play && !this.paused) {
       this.play.update(dt);
       this.renderer.monitor(dt);
     }

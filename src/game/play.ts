@@ -156,7 +156,7 @@ export class Play {
     if (this.mode === 'run' && this.sim.outcome !== 'running' && this.failTimer <= 0) this.onOutcome();
   }
 
-  private handleEvents(events: SimEvent[]): void {
+  private handleEvents(events: readonly SimEvent[]): void {
     this.renderer.onEvents(events);
     this.sfx.play(events);
     for (const e of events) {

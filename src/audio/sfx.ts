@@ -47,6 +47,16 @@ export class Sfx {
     this.startMusic();
   }
 
+  /** Onglet caché : on coupe l'horloge audio (la musique et les sons s'arrêtent net). */
+  suspend(): void {
+    if (this.ac && this.ac.state === 'running') void this.ac.suspend();
+  }
+
+  /** Retour au premier plan : on reprend seulement si l'audio avait déjà été débloqué. */
+  resume(): void {
+    if (this.ac && this.ac.state === 'suspended') void this.ac.resume();
+  }
+
   setMusic(on: boolean): void {
     this.musicOn = on;
     if (this.musicGain && this.ac) this.musicGain.gain.setTargetAtTime(on ? 0.16 : 0, this.ac.currentTime, 0.3);

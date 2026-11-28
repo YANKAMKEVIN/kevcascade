@@ -5,6 +5,8 @@ import type { LevelDef, Placement } from '../types';
 import { WORLD_H, WORLD_W } from '../types';
 import type { Actor, Outcome, SimEvent } from './actors';
 
+const NO_EVENTS: readonly SimEvent[] = Object.freeze([]);
+
 function speedOf(a: Actor): number {
   const v = a.body?.getLinearVelocity();
   return v ? Math.hypot(v.x, v.y) : 0;
@@ -57,7 +59,7 @@ export class Simulation {
   }
 
   /** Avance d'un pas fixe. Renvoie les événements produits pendant ce pas. */
-  step(): SimEvent[] {
+  step(): readonly SimEvent[] {
     if (!this.launched || this.outcome !== 'running') return this.drain();
     this.applyFans();
     this.world.step(PHYS.dt, PHYS.velocityIters, PHYS.positionIters);
@@ -82,7 +84,9 @@ export class Simulation {
     return this.actors.find((a) => a.main);
   }
 
-  private drain(): SimEvent[] {
+  private drain(): readonly SimEvent[] {
+    // Pas sans événement (le cas courant) : on rend un tableau vide partagé, sans allocation.
+    if (this.events.length === 0) return NO_EVENTS;
     const out = this.events;
     this.events = [];
     return out;
@@ -247,6 +251,7 @@ export class Simulation {
   }
 
   private runTimers(): void {
+    if (this.timers.length === 0) return;
     const due = this.timers.filter((t) => t.at <= this.time + 1e-9);
     if (due.length === 0) return;
     this.timers = this.timers.filter((t) => t.at > this.time + 1e-9);
@@ -299,8 +304,13 @@ export class Simulation {
   /** Échec quand plus rien ne bouge (ou plus aucune bille en jeu). */
   private checkRest(): void {
     if (this.outcome !== 'running') return;
-    const balls = this.actors.filter((a) => a.kind === 'ball' && !a.gone);
-    if (balls.length === 0) {
+    let ballsLeft = 0;
+    let fanPushing = false;
+    for (const a of this.actors) {
+      if (a.kind === 'ball' && !a.gone) ballsLeft++;
+      else if (a.kind === 'fan' && a.on) fanPushing = true;
+    }
+    if (ballsLeft === 0) {
       this.outcome = 'failed';
       return;
     }
@@ -311,7 +321,6 @@ export class Simulation {
         break;
       }
     }
-    const fanPushing = this.actors.some((a) => a.kind === 'fan' && a.on);
     if (this.timers.length > 0) moving = true;
     this.restTime = moving ? 0 : this.restTime + PHYS.dt;
     if (this.restTime >= PHYS.restDelay * (fanPushing ? 1.5 : 1)) this.outcome = 'failed';
