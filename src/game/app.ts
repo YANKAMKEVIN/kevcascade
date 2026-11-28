@@ -6,6 +6,7 @@ import { SaveStore } from '../core/save/save';
 import { browserStorage } from '../core/save/storage';
 import { Assets, BACKGROUNDS, SPRITES } from '../render/assets';
 import { Renderer } from '../render/renderer';
+import { SaveAlert } from '../ui/save-alert';
 import { mapScreen, settingsModal, titleScreen } from '../ui/screens';
 import { watchVisibility } from './lifecycle';
 import { Play } from './play';
@@ -32,6 +33,8 @@ export class App {
     private readonly ui: HTMLElement,
   ) {
     this.renderer = new Renderer(canvas, this.assets);
+    const alert = new SaveAlert(ui);
+    this.save.onWriteStatus = (ok) => alert.update(ok);
     const st = this.save.get().settings;
     this.sfx.sfxOn = st.sfx;
     this.sfx.setMusic(st.music);

@@ -95,3 +95,42 @@ describe('sauvegarde et stockage plein', () => {
     }
   });
 });
+
+describe('prévenir le joueur quand la sauvegarde échoue', () => {
+  it('signale le passage en échec puis le retour à la normale, une seule fois chacun', () => {
+    const kv = new Quota();
+    const s = new SaveStore(kv);
+    const seen: boolean[] = [];
+    s.onWriteStatus = (ok) => seen.push(ok);
+    s.update((d) => { d.stats.wins = 1; });
+    expect(seen).toEqual([]); // tout va bien : aucun message
+    kv.limit = 0;
+    s.update((d) => { d.stats.wins = 2; });
+    s.update((d) => { d.stats.wins = 3; });
+    expect(seen).toEqual([false]); // pas de répétition à chaque écriture ratée
+    kv.limit = Infinity;
+    s.update((d) => { d.stats.wins = 4; });
+    expect(seen).toEqual([false, true]);
+    expect(parse(kv.getItem(SAVE_KEY))?.stats.wins).toBe(4);
+  });
+  it('sans stockage du tout, la première écriture prévient', () => {
+    const s = new SaveStore(null);
+    const seen: boolean[] = [];
+    s.onWriteStatus = (ok) => seen.push(ok);
+    s.update((d) => { d.stats.wins = 1; });
+    s.reset();
+    expect(seen).toEqual([false]);
+  });
+  it('un stockage plein rattrapé en sacrifiant la copie de secours ne déclenche pas d’alerte', () => {
+    const kv = new Quota();
+    const s = new SaveStore(kv);
+    s.update((d) => { d.stats.wins = 1; });
+    s.update((d) => { d.stats.wins = 2; });
+    kv.limit = SAVE_KEY.length + serialize(s.get()).length + 40;
+    const seen: boolean[] = [];
+    s.onWriteStatus = (ok) => seen.push(ok);
+    s.update((d) => { d.stats.wins = 3; });
+    expect(seen).toEqual([]);
+    expect(s.lastWriteOk).toBe(true);
+  });
+});
