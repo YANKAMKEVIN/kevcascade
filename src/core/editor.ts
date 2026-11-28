@@ -26,6 +26,33 @@ export function clampToZones(level: LevelDef, x: number, y: number): { x: number
   return best;
 }
 
+/**
+ * Point de grille le plus proche du doigt qui soit DANS une zone de pose.
+ * Les bords des zones ne tombent pas tous sur la grille (ex. x = 0,3) : arrondir simplement
+ * le point ramené dans la zone peut le faire ressortir (0,3 → 0,25), et la pièce devient
+ * impossible à poser contre ce bord. On arrondit donc vers l'intérieur de la zone.
+ */
+export function snapInZones(level: LevelDef, x: number, y: number): { x: number; y: number } {
+  const g = SNAP.grid;
+  let best: { x: number; y: number } | null = null;
+  let bestD = Infinity;
+  for (const z of level.zones) {
+    const x0 = Math.ceil((z.x - 1e-6) / g) * g;
+    const x1 = Math.floor((z.x + z.w + 1e-6) / g) * g;
+    const y0 = Math.ceil((z.y - 1e-6) / g) * g;
+    const y1 = Math.floor((z.y + z.h + 1e-6) / g) * g;
+    if (x0 > x1 + 1e-9 || y0 > y1 + 1e-9) continue;
+    const cx = Math.min(x1, Math.max(x0, snap(x, g)));
+    const cy = Math.min(y1, Math.max(y0, snap(y, g)));
+    const d = Math.hypot(cx - x, cy - y);
+    if (d < bestD - 1e-9) {
+      bestD = d;
+      best = { x: cx, y: cy };
+    }
+  }
+  return best ?? { x: snap(x, g), y: snap(y, g) };
+}
+
 export interface EditResult {
   placements: Placement[];
   error: PlacementError | null;

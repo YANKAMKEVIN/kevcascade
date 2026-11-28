@@ -3,11 +3,11 @@ import { pieceSize } from '../core/geometry';
 import type { Actor, SimEvent } from '../core/sim/actors';
 import type { Simulation } from '../core/sim/simulation';
 import type { LevelDef, Placement, WorldId } from '../core/types';
-import { WORLD_H, WORLD_W } from '../core/types';
 import type { Assets } from './assets';
 import { fitCamera, type Camera } from './camera';
 import * as D from './draw-entities';
-import { PAL, WORLD_TINT } from './palette';
+import { Backdrop, paintBackdrop, paintBoard } from './backdrop';
+import { PAL } from './palette';
 import { Particles } from './particles';
 
 export interface Ghost {
@@ -25,18 +25,24 @@ export interface FrameState {
 }
 
 const TRAIL = 26;
+/** Couleurs de traînée précalculées (évite une chaîne CSS neuve par segment et par image). */
+const TRAIL_STYLES = Array.from({ length: 16 }, (_, i) => `rgba(255, 200, 90, ${((i / 15) * 0.45).toFixed(3)})`);
 
 export class Renderer {
   readonly ctx: CanvasRenderingContext2D;
   cam: Camera = { scale: 1, ox: 0, oy: 0 };
   readonly particles = new Particles(520);
+  private readonly backdrop: Backdrop;
   private dpr = 1;
   private w = 1;
   private h = 1;
   private time = 0;
   private shake = 0;
   private flash = 0;
-  private trail: { x: number; y: number }[] = [];
+  /** Traînée : tampon circulaire (aucune allocation par image). */
+  private readonly trailXY = new Float64Array(TRAIL * 2);
+  private trailHead = 0;
+  private trailLen = 0;
   private springSquash = new Map<number, number>();
   private gateOpen = new Map<number, number>();
   private goalLit = 0;
@@ -49,6 +55,7 @@ export class Renderer {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D indisponible');
     this.ctx = ctx;
+    this.backdrop = new Backdrop(assets);
   }
 
   /** Plafond de densité de pixels, abaissé automatiquement si l'appareil peine. */
@@ -86,7 +93,7 @@ export class Renderer {
 
   resetEffects(): void {
     this.particles.clear();
-    this.trail = [];
+    this.trailLen = 0;
     this.shake = 0;
     this.flash = 0;
     this.springSquash.clear();
@@ -155,9 +162,7 @@ export class Renderer {
 
     const sx = (Math.random() - 0.5) * this.shake * this.cam.scale * 0.6;
     const sy = (Math.random() - 0.5) * this.shake * this.cam.scale * 0.6;
-    const k = this.cam.scale * this.dpr;
-    ctx.setTransform(k, 0, 0, k, (this.cam.ox + sx) * this.dpr, (this.cam.oy + sy) * this.dpr);
-    this.drawBoard(s.level.world);
+    this.drawBoard(s.level.world, sx, sy);
     if (s.editing) this.drawZones(s.level);
     this.drawActors(s, dt);
     this.springHits.length = 0;
@@ -174,54 +179,25 @@ export class Renderer {
 
   private drawBackdrop(world: WorldId): void {
     const ctx = this.ctx;
-    const tint = WORLD_TINT[world] ?? WORLD_TINT.etabli!;
-    ctx.fillStyle = tint.sky;
-    ctx.fillRect(0, 0, this.w, this.h);
-    const img = this.assets.get(`fond_${world}`);
-    if (img) {
-      const r = Math.max(this.w / img.width, this.h / img.height);
-      const iw = img.width * r;
-      const ih = img.height * r;
-      ctx.globalAlpha = 0.55;
-      ctx.drawImage(img, (this.w - iw) / 2, (this.h - ih) / 2, iw, ih);
-      ctx.globalAlpha = 1;
-    }
-    const v = ctx.createRadialGradient(this.w / 2, this.h * 0.45, this.h * 0.2, this.w / 2, this.h / 2, this.h * 0.8);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(5,6,18,0.7)');
-    ctx.fillStyle = v;
-    ctx.fillRect(0, 0, this.w, this.h);
+    if (this.backdrop.ensure(world, this.w, this.h, this.dpr, this.cam.scale)) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      this.backdrop.drawScreen(ctx);
+      ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    } else paintBackdrop(ctx, this.assets.get(`fond_${world}`), world, this.w, this.h);
   }
 
-  private drawBoard(world: WorldId): void {
+  private drawBoard(world: WorldId, sx: number, sy: number): void {
     const ctx = this.ctx;
-    const img = this.assets.get(`fond_${world}`);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, WORLD_W, WORLD_H);
-    ctx.clip();
-    if (img) {
-      const r = Math.max(WORLD_W / img.width, WORLD_H / img.height);
-      ctx.drawImage(img, (WORLD_W - img.width * r) / 2, (WORLD_H - img.height * r) / 2, img.width * r, img.height * r);
-      ctx.fillStyle = 'rgba(12, 14, 32, 0.38)';
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-    } else {
-      const g = ctx.createLinearGradient(0, 0, 0, WORLD_H);
-      g.addColorStop(0, '#22284a');
-      g.addColorStop(1, '#1a1530');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    const k = this.cam.scale * this.dpr;
+    const ox = (this.cam.ox + sx) * this.dpr;
+    const oy = (this.cam.oy + sy) * this.dpr;
+    const cached = this.backdrop.ensure(world, this.w, this.h, this.dpr, this.cam.scale);
+    if (cached) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      this.backdrop.drawBoard(ctx, ox, oy, k);
     }
-    const tint = WORLD_TINT[world] ?? WORLD_TINT.etabli!;
-    const glow = ctx.createRadialGradient(2, 1.5, 0.5, 2, 1.5, 12);
-    glow.addColorStop(0, tint.glow);
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(217, 164, 65, 0.55)';
-    ctx.lineWidth = 0.06;
-    ctx.strokeRect(-0.03, -0.03, WORLD_W + 0.06, WORLD_H + 0.06);
+    ctx.setTransform(k, 0, 0, k, ox, oy);
+    if (!cached) paintBoard(ctx, this.assets.get(`fond_${world}`), world);
   }
 
   private drawZones(level: LevelDef): void {
@@ -315,26 +291,33 @@ export class Renderer {
   private drawTrail(sim: Simulation): void {
     const m = sim.mainBall();
     if (!m || !sim.launched) {
-      this.trail = [];
+      this.trailLen = 0;
       return;
     }
     if (!m.gone) {
-      this.trail.push({ x: m.x, y: m.y });
-      if (this.trail.length > TRAIL) this.trail.shift();
-    } else if (this.trail.length) this.trail.shift();
+      this.trailXY[this.trailHead * 2] = m.x;
+      this.trailXY[this.trailHead * 2 + 1] = m.y;
+      this.trailHead = (this.trailHead + 1) % TRAIL;
+      this.trailLen = Math.min(TRAIL, this.trailLen + 1);
+    } else if (this.trailLen > 0) this.trailLen--;
+    const n = this.trailLen;
+    if (n < 2) return;
     const ctx = this.ctx;
+    const xy = this.trailXY;
+    // Indice (dans le tampon) du i-ème point, du plus ancien (0) au plus récent (n - 1).
+    const at = (i: number): number => ((this.trailHead - n + i + TRAIL) % TRAIL) * 2;
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
-    for (let i = 1; i < this.trail.length; i++) {
-      const p = this.trail[i]!;
-      const q = this.trail[i - 1]!;
-      const t = i / this.trail.length;
-      ctx.strokeStyle = `rgba(255, 200, 90, ${t * 0.45})`;
+    ctx.lineCap = 'round';
+    for (let i = 1; i < n; i++) {
+      const p = at(i);
+      const q = at(i - 1);
+      const t = i / n;
+      ctx.strokeStyle = TRAIL_STYLES[Math.min(TRAIL_STYLES.length - 1, Math.round(t * (TRAIL_STYLES.length - 1)))]!;
       ctx.lineWidth = 0.08 + t * 0.32;
-      ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(q.x, q.y);
-      ctx.lineTo(p.x, p.y);
+      ctx.moveTo(xy[q]!, xy[q + 1]!);
+      ctx.lineTo(xy[p]!, xy[p + 1]!);
       ctx.stroke();
     }
     ctx.restore();

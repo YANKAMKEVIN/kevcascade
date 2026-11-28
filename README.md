@@ -20,12 +20,12 @@ La nuit, dans le grenier d'un vieil horloger-jouetier, Lumi, une petite bille de
 
 | Exigence | Ce qui est en place |
 | --- | --- |
-| Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur pur sans DOM (`src/core`), rendu, audio et interface séparés ; ESLint limite chaque fichier à 450 lignes. |
-| Tests nombreux | 206 tests Vitest : chaque niveau est vérifié (structure, solution légale, 3 étoiles, échec sans pièce, robustesse à ±1 % de gravité, déterminisme), plus la physique, l'atelier, la pose, la sauvegarde, la progression. |
-| Parcours complet automatisé | Playwright joue **les 24 niveaux à la souris**, du titre jusqu'à 72/72 étoiles, en glissant les pièces et en les tournant avec les boutons, comme un joueur. Scénarios mobiles (Pixel 7) : brouillon et progression conservés après rechargement, échec puis retour à l'atelier, sauvegarde corrompue. |
-| CI qui bloque | `.github/workflows/ci.yml` : types, lint, tests, build, budget de poids, puis Playwright bureau + mobile. Le déploiement Pages (`pages.yml`) ne part que si la CI passe. |
-| Sauvegarde robuste | Format versionné (v2) avec migrations (v1), somme de contrôle FNV-1a, copie de secours de la dernière sauvegarde saine, nettoyage défensif de toute valeur inattendue, fonctionnement sans stockage (navigation privée). |
-| Performance mobile | Canvas 2D sans filtres coûteux, densité de pixels plafonnée à 2 puis abaissée automatiquement si l'appareil peine, particules en pool fixe, simulation à pas fixe découplée de l'affichage, aucun fichier son à charger. |
+| Code typé et modulaire | TypeScript strict (`noUncheckedIndexedAccess`), cœur pur sans DOM (`src/core`), rendu, audio et interface séparés ; aucun fichier de plus de 400 lignes (ESLint + `npm run sizes` en CI). |
+| Tests nombreux | 281 tests Vitest : chaque niveau est vérifié (structure, solution légale posée comme au doigt puis rejouée en headless jusqu'aux 3 étoiles, échec sans pièce, robustesse à ±1 % de gravité, déterminisme pas à pas même entrelacé avec une autre partie), plus la physique, l'atelier, la pose, la sauvegarde (quota plein, JSON tronqué), la progression et des garde-fous de performance. |
+| Parcours complet automatisé | Playwright joue **les 24 niveaux à la souris**, du titre jusqu'à 72/72 étoiles, en glissant les pièces et en les tournant avec les boutons, comme un joueur. Traversée des écrans (titre, réglages, mondes, niveau, victoire, carte) en bureau et en mobile. Scénarios mobiles (Pixel 7) : pièce posée, déplacée, tournée **au doigt** (vrais événements tactiles), densité de pixels plafonnée, pause onglet caché, brouillon et progression conservés après rechargement, échec puis retour à l'atelier, sauvegarde corrompue, alerte quand la sauvegarde échoue. **Captures de référence** du plateau (4 niveaux, pièces posées, réaction en cours ; bureau et mobile) avec horloge figée et hasard à graine fixe : une régression visuelle fait échouer la CI. |
+| CI qui bloque | `.github/workflows/ci.yml` : types, lint, taille des fichiers, tests, build, budget de poids, puis Playwright bureau + mobile. Le déploiement Pages (`pages.yml`) ne part que si la CI passe. |
+| Sauvegarde robuste | Format versionné (v2) avec migrations (v1), somme de contrôle FNV-1a, copie de secours de la dernière sauvegarde saine, nettoyage défensif de toute valeur inattendue, fonctionnement sans stockage (navigation privée) ou avec un stockage plein (progression toujours lue, copie de secours sacrifiée pour écrire la principale). Si rien ne peut être écrit, un bandeau prévient le joueur que sa progression n'est gardée que tant que la page reste ouverte. |
+| Performance mobile | Canvas 2D sans filtres coûteux, densité de pixels plafonnée à 2 puis abaissée automatiquement si l'appareil peine, particules en pool fixe, décor pré-rendu dans des calques, traînée en tampon circulaire, pause et son coupé quand l'onglet est caché, simulation à pas fixe découplée de l'affichage, aucun fichier son à charger. |
 | Direction artistique | Diorama de papier et de bois sous une lumière d'atelier : palette commune (bleu nuit, bois miel, laiton, lumière ambre), illustrations peintes générées pour le jeu avec un « ADN » de style verrouillé (voir `art/`). |
 
 ## Commandes
@@ -34,7 +34,8 @@ La nuit, dans le grenier d'un vieil horloger-jouetier, Lumi, une petite bille de
 npm ci
 npm run dev        # serveur de développement
 npm run check      # types + lint + tests + build
-npm run e2e        # parcours Playwright (lance build + preview)
+npm run e2e        # parcours Playwright (lance build + preview ; PW_PORT=5555 pour changer de port)
+npx playwright test e2e/captures.spec.ts --update-snapshots   # après un changement VOULU du visuel (vérifier les images)
 ```
 
 Outils de conception des niveaux (Node + tsx) :

@@ -28,7 +28,7 @@ test.describe('mobile et sauvegarde', () => {
   test('premiers niveaux au doigt, brouillon et progression gardés après rechargement', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('open-map').click();
-    await expect(page.getByTestId('level-1-2')).toBeDisabled().catch(() => undefined);
+    await expect(page.getByTestId('level-1-2')).toHaveClass(/locked/);
     await page.getByTestId('level-1-1').click();
     await solveCurrentLevel(page);
     await page.getByTestId('next').click();

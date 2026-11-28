@@ -23,6 +23,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - name: Taille des fichiers (400 lignes max)
+        run: npm run sizes
       - run: npm test
       - run: npm run build
       - name: Poids du jeu (budget mobile)

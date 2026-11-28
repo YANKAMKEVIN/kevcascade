@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { clampToZones, hitPiece, pieceOutline, placeAt, removePiece, rotatePiece, snapped } from '../src/core/editor';
+import { clampToZones, hitPiece, snapInZones, pieceOutline, placeAt, removePiece, rotatePiece, snapped } from '../src/core/editor';
+import { LEVELS } from '../src/core/levels';
+import { checkSpot, inZone } from '../src/core/placement';
 import type { LevelDef } from '../src/core/types';
 
 const L: LevelDef = {
@@ -58,4 +60,44 @@ describe("logique de l'atelier", () => {
     expect(clampToZones(L, 9, 12)).toEqual({ x: 8, y: 9 });
   });
   it('pieceOutline renvoie 4 coins', () => expect(pieceOutline(snapped('spring', 4, 5, 0))).toHaveLength(4));
+  describe('snapInZones (glisser une pièce contre un bord de zone hors grille)', () => {
+    const Z: LevelDef = { ...L, zones: [{ x: 0.3, y: 2.8, w: 3.7, h: 3.4 }] };
+    it('reste dans la zone même quand le bord ne tombe pas sur la grille', () => {
+      // Avant : 0,3 était arrondi à 0,25, hors zone, et la pièce devenait impossible à poser.
+      expect(snapInZones(Z, 0.1, 4)).toEqual({ x: 0.5, y: 4 });
+      expect(snapInZones(Z, 0.32, 4)).toEqual({ x: 0.5, y: 4 });
+      expect(snapInZones(Z, 3.3, 2.81)).toEqual({ x: 3.25, y: 3 });
+      expect(snapInZones(Z, 9, 9)).toEqual({ x: 4, y: 6 });
+    });
+    it('ne modifie pas un point de grille déjà dans la zone', () => {
+      expect(snapInZones(Z, 2.25, 4.5)).toEqual({ x: 2.25, y: 4.5 });
+      expect(snapInZones(Z, 2.3, 4.4)).toEqual({ x: 2.25, y: 4.5 });
+    });
+    it('choisit la zone la plus proche', () => {
+      const two: LevelDef = { ...L, zones: [{ x: 0, y: 0, w: 2, h: 2 }, { x: 6, y: 10, w: 2, h: 2 }] };
+      expect(snapInZones(two, 7, 13)).toEqual({ x: 7, y: 12 });
+      expect(snapInZones(two, 3, 1)).toEqual({ x: 2, y: 1 });
+    });
+    it('tout point du plateau donne une position dans une zone, sur la grille, pour les 24 niveaux', () => {
+      for (const lv of LEVELS) {
+        for (let x = -1; x <= 11; x += 0.37) {
+          for (let y = -1; y <= 17; y += 0.41) {
+            const p = snapInZones(lv, x, y);
+            expect(lv.zones.some((z) => inZone(z, p.x, p.y)), `${lv.id} (${x}, ${y})`).toBe(true);
+            expect(checkSpot(lv, { kind: 'spring', x: p.x, y: p.y, angle: 0 }, [])).not.toBe('grid');
+            expect(checkSpot(lv, { kind: 'spring', x: p.x, y: p.y, angle: 0 }, [])).not.toBe('zone');
+          }
+        }
+      }
+    });
+    it('glisser jusqu’à la position de la solution donne exactement la solution (24 niveaux)', () => {
+      for (const lv of LEVELS) {
+        for (const p of lv.solution) {
+          for (const [dx, dy] of [[0, 0], [0.1, -0.1], [-0.12, 0.08]] as const) {
+            expect(snapInZones(lv, p.x + dx, p.y + dy), lv.id).toEqual({ x: p.x, y: p.y });
+          }
+        }
+      }
+    });
+  });
 });

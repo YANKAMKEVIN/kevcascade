@@ -135,6 +135,14 @@ button:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
   .tray { justify-content: center; }
   .piece { width: 72px; height: 72px; }
 }
+/* ---------- Alerte de sauvegarde ---------- */
+.save-alert { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(10px + var(--safe-top)); width: min(520px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 16px; background: #5a1f2b; color: #fff;
+  border: 2px solid var(--coral); box-shadow: 0 12px 30px rgba(0,0,0,0.5); animation: drop 0.4s ease-out; }
+.save-alert p { margin: 0; flex: 1; font-weight: 700; font-size: 15px; line-height: 1.35; }
+.save-alert p::before { content: '⚠ '; }
+.save-alert .btn.small { min-height: 44px; padding: 8px 16px; font-size: 15px; flex: none; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
 }

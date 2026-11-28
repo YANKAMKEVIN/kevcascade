@@ -162,6 +162,10 @@ export class SaveStore {
   private data: SaveData;
   /** Indique si la sauvegarde principale était abîmée au démarrage. */
   readonly recovered: boolean;
+  /** La dernière écriture a-t-elle atteint le stockage ? (false : partie gardée en mémoire seulement) */
+  lastWriteOk = true;
+  /** Appelé quand l'écriture passe d'un état à l'autre (réussie ↔ échouée), pour prévenir le joueur. */
+  onWriteStatus: ((ok: boolean) => void) | null = null;
 
   constructor(private readonly kv: KeyValueStore | null) {
     const main = this.read(SAVE_KEY);
@@ -204,13 +208,37 @@ export class SaveStore {
   }
 
   private persist(): void {
-    if (!this.kv) return;
+    const before = this.lastWriteOk;
+    this.lastWriteOk = this.tryPersist();
+    if (this.lastWriteOk !== before) this.onWriteStatus?.(this.lastWriteOk);
+  }
+
+  private tryPersist(): boolean {
+    if (!this.kv) return false;
+    const text = serialize(this.data);
     try {
       const prev = this.kv.getItem(SAVE_KEY);
-      if (prev && parse(prev)) this.kv.setItem(BACKUP_KEY, prev);
-      this.kv.setItem(SAVE_KEY, serialize(this.data));
+      if (prev && prev !== text && parse(prev)) this.kv.setItem(BACKUP_KEY, prev);
+    } catch {
+      // La copie de secours est un bonus : son échec ne doit pas empêcher la sauvegarde principale.
+    }
+    if (this.write(SAVE_KEY, text)) return true;
+    // Stockage plein : on sacrifie la copie de secours pour garder la sauvegarde principale à jour.
+    try {
+      this.kv.removeItem(BACKUP_KEY);
+    } catch {
+      // ignoré
+    }
+    return this.write(SAVE_KEY, text);
+  }
+
+  private write(key: string, text: string): boolean {
+    try {
+      this.kv?.setItem(key, text);
+      return true;
     } catch {
       // Stockage plein ou interdit (navigation privée) : le jeu continue en mémoire.
+      return false;
     }
   }
 }
