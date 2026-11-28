@@ -3,16 +3,20 @@ import { expect, type Page } from '@playwright/test';
 type Pl = { kind: string; x: number; y: number; angle: number };
 type Probe = {
   levels: string[];
-  current(): { id: string; mode: string; outcome: string; placements: Pl[]; sparks: number } | null;
+  current(): { id: string; mode: string; outcome: string; placements: Pl[]; sparks: number; time: number; selected: number } | null;
   screenOf(x: number, y: number): { x: number; y: number } | null;
   solution(id: string): Pl[];
-  save(): { levels: Record<string, { solved: boolean; stars: number }> };
+  save(): { levels: Record<string, { solved: boolean; stars: number }>; settings: Record<string, boolean> };
+  paused(): boolean;
+  pixelRatio(): number;
 };
 declare global {
   interface Window {
     __kevcascade: Probe;
   }
 }
+
+export type { Pl };
 
 export async function current(page: Page) {
   return page.evaluate(() => window.__kevcascade.current());
