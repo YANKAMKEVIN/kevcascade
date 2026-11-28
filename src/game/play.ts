@@ -1,6 +1,6 @@
 /** Une partie : atelier (pose des pièces) puis lancer, verdict et récompense. */
 import type { Sfx } from '../audio/sfx';
-import { DEFAULT_ANGLE, clampToZones, hitPiece, placeAt, removePiece, rotatePiece, snapped } from '../core/editor';
+import { DEFAULT_ANGLE, hitPiece, placeAt, removePiece, rotatePiece, snapInZones, snapped } from '../core/editor';
 import { PHYS } from '../core/geometry';
 import { checkSpot, stockLeft } from '../core/placement';
 import { mergeRecord, starsFor } from '../core/progress';
@@ -14,11 +14,19 @@ import { Hud } from '../ui/hud';
 
 export type Mode = 'edit' | 'run' | 'done';
 
+/** Élément interactif qui gère lui-même Entrée/Espace (bouton, case à cocher...). */
+function isControl(t: EventTarget | null): boolean {
+  return typeof HTMLElement !== 'undefined' && t instanceof HTMLElement && !!t.closest('button, input, select, textarea, [role=button]');
+}
+
 interface Drag {
   kind: PieceKind;
   index: number | null;
   pointerId: number;
   lift: number;
+  /** Décalage entre le doigt et le centre de la pièce saisie : elle ne « saute » pas sous le doigt. */
+  grabX: number;
+  grabY: number;
   angle: number;
   ghost: Placement | null;
   valid: boolean;
@@ -251,17 +259,18 @@ export class Play {
   }
 
   private beginTrayDrag(kind: PieceKind, e: PointerEvent): void {
-    if (this.mode !== 'edit' || stockLeft(this.level, this.placements, kind) <= 0) return;
+    if (this.drag || this.mode !== 'edit' || stockLeft(this.level, this.placements, kind) <= 0) return;
     e.preventDefault();
     this.sfx.unlock();
     this.selected = -1;
-    this.drag = { kind, index: null, pointerId: e.pointerId, lift: e.pointerType === 'touch' ? 1.1 : 0, angle: DEFAULT_ANGLE[kind], ghost: null, valid: false, moved: true, startX: e.clientX, startY: e.clientY };
+    this.drag = { kind, index: null, pointerId: e.pointerId, lift: e.pointerType === 'touch' ? 1.1 : 0, grabX: 0, grabY: 0, angle: DEFAULT_ANGLE[kind], ghost: null, valid: false, moved: true, startX: e.clientX, startY: e.clientY };
     this.updateGhost(e);
   }
 
   private onCanvasDown(e: PointerEvent): void {
     this.sfx.unlock();
-    if (this.mode !== 'edit') return;
+    // Un second doigt ne doit pas voler la pièce déjà tenue par le premier.
+    if (this.mode !== 'edit' || this.drag) return;
     const w = this.world(e);
     const i = hitPiece(this.placements, w.x, w.y, e.pointerType === 'touch' ? 0.4 : 0.2);
     if (i < 0) {
@@ -274,7 +283,7 @@ export class Play {
     e.preventDefault();
     const p = this.placements[i]!;
     this.selected = i;
-    this.drag = { kind: p.kind, index: i, pointerId: e.pointerId, lift: 0, angle: p.angle, ghost: null, valid: true, moved: false, startX: e.clientX, startY: e.clientY };
+    this.drag = { kind: p.kind, index: i, pointerId: e.pointerId, lift: 0, grabX: p.x - w.x, grabY: p.y - w.y, angle: p.angle, ghost: null, valid: true, moved: false, startX: e.clientX, startY: e.clientY };
     this.sfx.ui('tap');
     this.hud.update(this.view());
   }
@@ -283,7 +292,7 @@ export class Play {
     const d = this.drag;
     if (!d) return;
     const w = this.world(e);
-    const c = clampToZones(this.level, w.x, w.y - d.lift);
+    const c = snapInZones(this.level, w.x + d.grabX, w.y - d.lift + d.grabY);
     const cand = snapped(d.kind, c.x, c.y, d.angle);
     const others = this.placements.filter((_, i) => i !== d.index);
     d.ghost = cand;
@@ -324,6 +333,9 @@ export class Play {
 
   private onKey(e: KeyboardEvent): void {
     if (e.key === ' ' || e.key === 'Enter') {
+      // Pendant la victoire (fenêtre de résultat) ou sur un bouton qui a le focus, la touche
+      // doit activer ce bouton, pas relancer/arrêter la partie derrière la fenêtre.
+      if (e.repeat || this.mode === 'done' || isControl(e.target)) return;
       e.preventDefault();
       this.toggleRun();
     } else if (e.key === 'r' || e.key === 'e') this.rotateSelected(1);
