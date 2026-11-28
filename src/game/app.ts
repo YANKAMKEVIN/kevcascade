@@ -2,7 +2,8 @@
 import { Sfx } from '../audio/sfx';
 import { levelById } from '../core/levels';
 import { continueLevelId, nextLevelId } from '../core/progress';
-import { SaveStore, type KeyValueStore } from '../core/save/save';
+import { SaveStore } from '../core/save/save';
+import { browserStorage } from '../core/save/storage';
 import { Assets, BACKGROUNDS, SPRITES } from '../render/assets';
 import { Renderer } from '../render/renderer';
 import { mapScreen, settingsModal, titleScreen } from '../ui/screens';
@@ -10,20 +11,8 @@ import { Play } from './play';
 
 const MUSIC_ROOT: Record<string, number> = { etabli: 220, jardin: 196, toits: 174.61 };
 
-function storage(): KeyValueStore | null {
-  try {
-    const s = globalThis.localStorage;
-    const k = '__kevcascade_probe';
-    s.setItem(k, '1');
-    s.removeItem(k);
-    return s;
-  } catch {
-    return null;
-  }
-}
-
 export class App {
-  readonly save = new SaveStore(storage());
+  readonly save = new SaveStore(browserStorage());
   readonly sfx = new Sfx();
   readonly assets = new Assets();
   readonly renderer: Renderer;

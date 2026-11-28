@@ -104,4 +104,20 @@ describe('sauvegarde', () => {
     expect(checksum('')).toHaveLength(8);
     expect(parse(serialize(defaultSave()))).toEqual(defaultSave());
   });
+  it('réécrit une sauvegarde v1 au format courant dès la première écriture', () => {
+    const kv = new Mem();
+    kv.setItem(SAVE_KEY, JSON.stringify({ v: 1, done: ['1-1'], stars: { '1-1': 3 }, sound: true }));
+    const s = new SaveStore(kv);
+    s.update((d) => { d.stats.launches = 1; });
+    const env = JSON.parse(kv.getItem(SAVE_KEY)!);
+    expect(env.sum).toBe(checksum(env.payload));
+    expect(JSON.parse(env.payload)).toMatchObject({ version: SAVE_VERSION, levels: { '1-1': { solved: true, stars: 3 } } });
+  });
+  it('migre aussi une v1 enveloppée avec somme de contrôle', () => {
+    const payload = JSON.stringify({ v: 1, done: ['1-1'], stars: {}, sound: false });
+    const d = parse(JSON.stringify({ payload, sum: checksum(payload) }));
+    expect(d?.version).toBe(SAVE_VERSION);
+    expect(d?.levels['1-1']?.solved).toBe(true);
+    expect(d?.settings.music).toBe(false);
+  });
 });
