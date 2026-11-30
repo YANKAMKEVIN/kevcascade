@@ -165,7 +165,7 @@ class AppJourneyTest {
             hasTestTag(tag),
         ).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
 
-    private fun ComposeUiTest.count(tag: String) = onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().size
+    private fun ComposeUiTest.count(tag: String) = onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().size
 
     private fun ComposeUiTest.pump(frames: Int) = repeat(frames) { mainClock.advanceTimeBy(FRAME_MS) }
 

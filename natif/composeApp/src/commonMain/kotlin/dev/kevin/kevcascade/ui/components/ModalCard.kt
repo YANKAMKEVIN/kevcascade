@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kevin.kevcascade.ui.theme.Pal
@@ -72,7 +74,8 @@ fun ModalCard(
                     }.shadow(30.dp, SHAPE)
                     .border(3.dp, Pal.Brass, SHAPE)
                     .background(Brush.verticalGradient(listOf(Pal.Cream, Pal.CreamDeep)), SHAPE)
-                    .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                    // Un toucher sur la carte ne ferme pas la fenêtre (sans en faire un bouton pour les lecteurs d'écran).
+                    .pointerInput(Unit) { detectTapGestures { } }
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = if (compact) 20.dp else 22.dp, vertical = if (compact) 14.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

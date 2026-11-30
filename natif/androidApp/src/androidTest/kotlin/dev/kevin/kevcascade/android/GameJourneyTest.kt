@@ -85,7 +85,7 @@ class GameJourneyTest {
             }
             rule.pumpUntil("result", MAX_RUN_FRAMES)
             rule.pump(3)
-            assertEquals("étoiles du niveau ${level.id}", 3, rule.onAllNodes(hasTestTag("star-on")).fetchSemanticsNodes().size)
+            assertEquals("étoiles du niveau ${level.id}", 3, rule.onAllNodes(hasTestTag("star-on"), useUnmergedTree = true).fetchSemanticsNodes().size)
             if (i == 0) capture("06-resultat")
             rule.onNodeWithTag("next").performClick()
             rule.pump(3)
