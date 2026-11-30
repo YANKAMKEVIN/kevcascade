@@ -4,11 +4,13 @@ import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -66,6 +68,7 @@ class GameJourneyTest {
         rule.pumpUntil("settings-dialog")
         capture("02-reglages")
         rule.onNodeWithTag("close-settings").performClick()
+        rule.pumpWhile("settings-dialog")
         rule.pumpUntil("play")
         rule.onNodeWithTag("play").performClick()
         val world = Levels.all.filter { it.world == WorldId.ETABLI }
@@ -167,7 +170,7 @@ class GameJourneyTest {
             if (exists(tag)) return
             mainClock.advanceTimeBy(FRAME_MS)
         }
-        fail("« $tag » jamais affiché")
+        fail("« $tag » jamais affiché\n" + onAllNodes(isRoot()).printToString())
     }
 
     private fun ComposeTestRule.pumpWhile(tag: String) {
@@ -175,7 +178,7 @@ class GameJourneyTest {
             if (!exists(tag)) return
             mainClock.advanceTimeBy(FRAME_MS)
         }
-        fail("« $tag » toujours affiché")
+        fail("« $tag » toujours affiché\n" + onAllNodes(isRoot()).printToString())
     }
 
     private companion object {

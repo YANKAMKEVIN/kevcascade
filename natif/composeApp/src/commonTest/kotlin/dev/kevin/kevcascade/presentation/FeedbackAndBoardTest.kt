@@ -153,7 +153,7 @@ class AppNavigatorTest {
         assertFalse(n.back())
         n.openLevel("2-1")
         n.exitToMap()
-        assertEquals(listOf(Route.Map), n.entries.value.map { it.route })
+        assertEquals(listOf(Route.Title, Route.Map), n.entries.value.map { it.route })
         n.home()
         assertEquals(Route.Title, n.current)
     }

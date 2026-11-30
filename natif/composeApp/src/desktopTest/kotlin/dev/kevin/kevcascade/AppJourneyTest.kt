@@ -7,9 +7,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -80,6 +82,7 @@ class AppJourneyTest {
             assertEquals(false, repo.progress.value.settings.music)
             onNodeWithTag("toggle-music").performClick()
             onNodeWithTag("close-settings").performClick()
+            pumpWhile("settings-dialog")
             pumpUntil("play")
             assertTrue(repo.progress.value.settings.music)
 
@@ -174,7 +177,7 @@ class AppJourneyTest {
             if (exists(tag)) return
             mainClock.advanceTimeBy(FRAME_MS)
         }
-        fail("« $tag » jamais affiché")
+        fail("« $tag » jamais affiché\n" + onAllNodes(isRoot()).printToString())
     }
 
     private fun ComposeUiTest.pumpWhile(tag: String) {
@@ -182,7 +185,7 @@ class AppJourneyTest {
             if (!exists(tag)) return
             mainClock.advanceTimeBy(FRAME_MS)
         }
-        fail("« $tag » toujours affiché")
+        fail("« $tag » toujours affiché\n" + onAllNodes(isRoot()).printToString())
     }
 
     private companion object {
