@@ -93,5 +93,13 @@ export function settingsModal(s: Settings, a: { change(next: Settings): void; re
   back.addEventListener('click', (e) => {
     if (e.target === back) a.close();
   });
+  // Échap ferme la fenêtre ; le focus y entre dès l'ouverture (premier réglage).
+  back.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      a.close();
+    }
+  });
+  queueMicrotask(() => (back.querySelector('input') as HTMLInputElement | null)?.focus());
   return back;
 }
