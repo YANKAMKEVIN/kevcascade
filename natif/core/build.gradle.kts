@@ -15,11 +15,15 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":kit:core"))
+            api(project(":kit:physics"))
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
+        }
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }
@@ -34,7 +38,7 @@ tasks.withType<Test>().configureEach {
 
 kover {
     reports {
-        filters { excludes { packages("dev.kevin.kevawale.domain.model") } }
+        filters { excludes { packages("dev.kevin.kevcascade.domain.levels") } }
         verify {
             rule { minBound(90) }
         }

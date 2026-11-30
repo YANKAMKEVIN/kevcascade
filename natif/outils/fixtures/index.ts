@@ -7,13 +7,23 @@
  *
  *   npm run natif:fixtures      # régénère natif/spec/*.json
  */
+import { atelierFixture } from './atelier';
 import { mathsFixture } from './maths';
+import { niveauxFixture } from './niveaux';
 import { physiqueFixture } from './physique';
+import { progressionFixture } from './progression';
+import { sauvegardeFixture } from './sauvegarde';
+import { simulationsFixture } from './simulations';
 
 export function buildFixtures(): Record<string, unknown> {
   return {
     maths: mathsFixture(),
     physique: physiqueFixture(),
+    niveaux: niveauxFixture(),
+    simulations: simulationsFixture(),
+    atelier: atelierFixture(),
+    progression: progressionFixture(),
+    sauvegarde: sauvegardeFixture(),
   };
 }
 
