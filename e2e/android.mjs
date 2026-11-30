@@ -41,7 +41,7 @@ async function retourVers(page, libelle, fn, arg = null) {
 }
 
 /** Glisse au doigt une pièce du plateau d'outils jusqu'au point (x, y) du monde. */
-async function glisserPiece(page, kind, x, y) {
+async function glisserPiece(page, kind, x, y, essai = 1) {
   const r = await page.evaluate((k) => { const b = document.querySelector(`[data-testid="piece-${k}"]`).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, kind);
   const cible = await page.evaluate(([tx, ty]) => window.__kevcascade.screenOf(tx, ty), [x, y]);
   const a = await screenPoint(page, r.x, r.y);
@@ -50,6 +50,7 @@ async function glisserPiece(page, kind, x, y) {
   // Pas à pas jusqu'au point exact (un « input swipe » relâche avant la fin de son dernier pas :
   // la pièce tombait un quart de case à côté), puis un temps d'arrêt avant de lever le doigt.
   const pas = Array.from({ length: 12 }, (_, i) => `input motionevent MOVE ${Math.round(a.x + ((b.x - a.x) * (i + 1)) / 12)} ${Math.round(a.y + ((b.y - a.y) * (i + 1)) / 12)}`);
+  if (essai === 3) return sh(`input swipe ${a.x} ${a.y} ${b.x} ${b.y} 1200`); // dernier recours
   await sh([`input motionevent DOWN ${a.x} ${a.y}`, ...pas, `input motionevent MOVE ${b.x} ${b.y}`, 'sleep 0.3', `input motionevent UP ${b.x} ${b.y}`].join('; '));
 }
 
@@ -99,7 +100,7 @@ try {
   const sol = await page.evaluate(() => window.__kevcascade.solution('1-1'));
   const p = sol[0];
   for (let essai = 1; essai <= 3 && (await niveau(page)).placements.length === 0; essai++) {
-    await glisserPiece(page, p.kind, p.x, p.y);
+    await glisserPiece(page, p.kind, p.x, p.y, essai);
     await sleep(1500);
   }
   const pose = (await niveau(page)).placements[0];
