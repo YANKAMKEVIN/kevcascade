@@ -8,12 +8,14 @@ import { Assets, BACKGROUNDS, SPRITES } from '../render/assets';
 import { Renderer } from '../render/renderer';
 import { SaveAlert } from '../ui/save-alert';
 import { mapScreen, settingsModal, titleScreen } from '../ui/screens';
+import type { JeuNatif } from '../native/natif';
+import type { ActionRetour, EtatRetour } from '../native/retour';
 import { watchVisibility } from './lifecycle';
 import { Play } from './play';
 
 const MUSIC_ROOT: Record<string, number> = { etabli: 220, jardin: 196, toits: 174.61 };
 
-export class App {
+export class App implements JeuNatif {
   readonly save = new SaveStore(browserStorage());
   readonly sfx = new Sfx();
   readonly assets = new Assets();
@@ -22,6 +24,8 @@ export class App {
   private screen: HTMLElement | null = null;
   private last = 0;
   private paused = false;
+  private ecran: EtatRetour['ecran'] = 'titre';
+  private reglages: HTMLElement | null = null;
 
   /** Boucle en pause (onglet caché) : lu par le parcours automatisé. */
   get isPaused(): boolean {
@@ -41,18 +45,33 @@ export class App {
     void this.assets.load([...SPRITES, ...BACKGROUNDS]);
     window.addEventListener('resize', () => this.resize());
     window.visualViewport?.addEventListener('resize', () => this.resize());
-    watchVisibility(document, {
-      pause: () => {
-        this.paused = true;
-        this.sfx.suspend();
-      },
-      resume: () => {
-        this.paused = false;
-        this.last = 0;
-        this.sfx.resume();
-      },
-    });
+    watchVisibility(document, { pause: () => this.veille(true), resume: () => this.veille(false) });
     requestAnimationFrame((t) => this.loop(t));
+  }
+
+  /**
+   * Appli en arrière-plan (onglet caché, ou appli Android derrière : sa WebView ne prévient pas
+   * toujours par visibilitychange) : ni simulation, ni rendu, ni son.
+   */
+  veille(active: boolean): void {
+    if (active === this.paused) return;
+    this.paused = active;
+    if (active) this.sfx.suspend();
+    else {
+      this.last = 0;
+      this.sfx.resume();
+    }
+  }
+
+  /** Bouton retour d'Android : voir actionRetour(). */
+  etatRetour(): EtatRetour {
+    return { ecran: this.ecran, reglages: !!this.reglages?.isConnected };
+  }
+
+  retour(a: Exclude<ActionRetour, 'quitter'>): void {
+    if (a === 'fermer') this.reglages?.remove();
+    else if (a === 'carte') this.showMap();
+    else this.showTitle();
   }
 
   start(): void {
@@ -93,6 +112,7 @@ export class App {
 
   showTitle(): void {
     this.endPlay();
+    this.ecran = 'titre';
     this.setScreen(
       titleScreen(this.save.get(), {
         play: () => this.openLevel(continueLevelId(this.save.get())),
@@ -105,6 +125,7 @@ export class App {
   showMap(): void {
     this.sfx.unlock();
     this.endPlay();
+    this.ecran = 'carte';
     this.setScreen(mapScreen(this.save.get(), { back: () => this.showTitle(), open: (id) => this.openLevel(id) }));
   }
 
@@ -124,6 +145,7 @@ export class App {
       },
       close: () => modal.remove(),
     });
+    this.reglages = modal;
     this.ui.append(modal);
   }
 
@@ -134,6 +156,7 @@ export class App {
     this.sfx.musicRoot = MUSIC_ROOT[level.world] ?? 220;
     this.endPlay();
     this.setScreen(null);
+    this.ecran = 'niveau';
     this.canvas.style.visibility = 'visible';
     this.play = new Play(level, this.save, this.sfx, this.renderer, this.canvas, this.ui, {
       onExit: () => this.showMap(),

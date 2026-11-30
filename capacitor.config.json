@@ -1,0 +1,15 @@
+{
+  "appId": "dev.kevin.kevcascade",
+  "appName": "Mécanimo",
+  "webDir": "dist",
+  "backgroundColor": "#14213d",
+  "loggingBehavior": "debug",
+  "android": {
+    "backgroundColor": "#14213d",
+    "allowMixedContent": false,
+    "captureInput": false
+  },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "disable", "hidden": true }
+  }
+}

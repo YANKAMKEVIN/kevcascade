@@ -8,6 +8,16 @@ La nuit, dans le grenier d'un vieil horloger-jouetier, Lumi, une petite bille de
 
 (Le dépôt et l'adresse gardent le nom de travail « kevcascade » pour ne pas casser les liens.)
 
+## Appli Android
+
+APK installable (Capacitor), plein écran, en portrait comme en paysage, icône et écran de démarrage tirés de l’illustration du titre (Lumi, la bille de verre lumineuse, devant les engrenages de l’atelier). L’APK se télécharge depuis le téléphone : <https://github.com/yankamkevin/kevcascade/releases/latest/download/kevcascade.apk> (l’ouvrir, puis autoriser l’installation).
+
+- Bouton retour, comme Échap : il referme les réglages, ramène d’un niveau à la carte (les pièces posées restent en brouillon), de la carte au titre ; au titre, il quitte l’appli.
+- Quand l’appli passe derrière, la simulation et le son s’arrêtent ; tout repart au retour.
+- Tout est embarqué, polices comprises (Fraunces et Nunito, aussi servies par le jeu web) : l’appli marche hors ligne.
+
+La CI (`.github/workflows/android.yml`) construit l’APK, le fait jouer au doigt sur un émulateur Android (`e2e/android.mjs` : réglages, carte, niveau 1-1 résolu au doigt jusqu’aux trois étoiles, bouton retour, arrière-plan, paysage) puis le publie dans les Releases à chaque fusion. Signature : secrets `ANDROID_KEYSTORE_BASE64` et `ANDROID_KEYSTORE_PASSWORD`, créés par `bash mobile/creer-cle.sh`.
+
 ## Contenu
 
 - 24 niveaux faits main, en 3 mondes : *L'Établi* (planches, dominos, trappes, bascules), *Le Jardin d'horlogerie* (ressorts, ventilateurs, interrupteurs), *Les Toits de lune* (pétards, mèches, grandes cascades).

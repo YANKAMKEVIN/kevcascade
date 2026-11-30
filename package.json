@@ -1,7 +1,7 @@
 {
   "name": "kevcascade",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Mécanimo — puzzle physique à réactions en chaîne",
   "scripts": {
@@ -14,17 +14,28 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run sizes && npm run test && npm run build",
-    "sizes": "node scripts/check-sizes.mjs 400"
+    "sizes": "node scripts/check-sizes.mjs 400",
+    "mobile:sync": "npm run build && node mobile/check-dist.mjs && cap sync android",
+    "mobile:icones": "node mobile/icones.mjs",
+    "mobile:apk": "npm run mobile:sync && cd android && ./gradlew --no-daemon assembleRelease",
+    "mobile:test": "node e2e/android.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.6.3",
+    "@fontsource/fraunces": "5.3.0",
+    "@fontsource/nunito": "5.3.0",
     "planck": "1.5.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.6.3",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.7",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
+    "sharp": "0.35.5",
     "tsx": "^4.23.15",
     "typescript": "~5.9.0",
     "typescript-eslint": "^8.74.0",

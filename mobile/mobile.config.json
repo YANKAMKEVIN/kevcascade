@@ -1,0 +1,10 @@
+{
+  "$comment": "Kit mobile : fond = l'illustration de l'écran titre (public/assets/fond_titre.webp), recadrée sur les engrenages et le ressort de l'atelier ; premier plan = Lumi, la bille de verre lumineuse (sprite du jeu). appId et nom : capacitor.config.json.",
+  "icon": {
+    "background": "public/assets/fond_titre.webp",
+    "backgroundCrop": { "left": 130, "top": 560, "width": 640, "height": 640 },
+    "foreground": "public/assets/bille.webp",
+    "glow": "#ffcf5a",
+    "color": "#14213d"
+  }
+}
