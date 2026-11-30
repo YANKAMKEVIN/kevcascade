@@ -85,7 +85,7 @@ class GameJourneyTest {
             }
             rule.pumpUntil("result", MAX_RUN_FRAMES)
             rule.pump(3)
-            assertEquals("étoiles du niveau ${level.id}", 3, rule.onAllNodes(hasTestTag("star-on"), useUnmergedTree = true).fetchSemanticsNodes().size)
+            assertEquals("étoiles du niveau ${level.id}", 3, rule.count("star-on"))
             if (i == 0) capture("06-resultat")
             rule.onNodeWithTag("next").performClick()
             rule.pump(3)
@@ -159,6 +159,8 @@ class GameJourneyTest {
         onAllNodes(
             hasTestTag(tag),
         ).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+
+    private fun ComposeTestRule.count(tag: String) = onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().size
 
     private fun ComposeTestRule.pump(frames: Int) = repeat(frames) { mainClock.advanceTimeBy(FRAME_MS) }
 
