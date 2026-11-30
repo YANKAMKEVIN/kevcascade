@@ -26,10 +26,18 @@ adb install -r apk/kevcascade-natif-debug.apk
 adb install -r apk/kevcascade-natif-tests.apk
 set +e
 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+if grep -q "failed to attach" "$OUT/instrumentation.txt"; then
+  # Démarrage à froid trop lent pour l'instrumentation : une seconde tentative, appli déjà chargée.
+  echo "Processus non rattaché : nouvelle tentative."
+  sleep 5
+  adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
+fi
 set -e
 adb pull "/sdcard/Android/data/$PKG/files/captures" "$OUT/parcours" || true
 adb logcat -d > "$OUT/logcat.txt" || true
 if grep -q "FAILURES!!!\|INSTRUMENTATION_FAILED\|Process crashed" "$OUT/instrumentation.txt" || ! grep -q "^OK (" "$OUT/instrumentation.txt"; then
-  echo "::error::Le parcours instrumenté a échoué"; exit 1
+  echo "::error::Le parcours instrumenté a échoué"
+  grep -E "AndroidRuntime|FATAL|ActivityManager.*$PKG|TestRunner" "$OUT/logcat.txt" | tail -120 || true
+  exit 1
 fi
 echo "Parcours Android natif réussi."
