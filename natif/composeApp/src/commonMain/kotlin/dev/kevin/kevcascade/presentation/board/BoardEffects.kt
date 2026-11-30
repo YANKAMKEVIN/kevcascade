@@ -20,7 +20,7 @@ object FxColors {
     const val LUMI = 0xFFFFCF5A.toInt()
     const val GATE_DUST = 0xFF8A6A50.toInt()
     const val BLAST = 0xFFFFD27A.toInt()
-    const val BLAST_SMOKE = 0x805A506E
+    const val BLAST_SMOKE = 0x805A506E.toInt()
     const val BLAST_RING = 0xFFFFE9B0.toInt()
     const val SPARK_RING = 0xFFFFF2B0.toInt()
     const val LOST_SMOKE = 0x80A0AAD2.toInt()

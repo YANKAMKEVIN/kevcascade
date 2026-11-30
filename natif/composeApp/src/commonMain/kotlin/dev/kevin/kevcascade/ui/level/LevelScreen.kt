@@ -115,7 +115,10 @@ private fun LevelContent(
         HintBubble(
             state.hint,
             vm::hideHint,
-            if (side) Modifier.align(Alignment.BottomStart).then(SIDE_HINT) else Modifier.align(Alignment.TopCenter).then(TOP_HINT),
+            Modifier
+                .align(if (side) Alignment.BottomStart else Alignment.TopCenter)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .then(if (side) SIDE_HINT else TOP_HINT),
         )
         Toast(stringResource(Res.string.level_failed), state.toast, Modifier.align(BiasCenter))
         state.result?.let { r -> ResultDialog(r, compact = side, onRetry = vm::retry, onNext = vm::next, onMap = vm::exit) }
@@ -210,13 +213,11 @@ private fun StackLayout(
 
 private val SIDE_HINT =
     Modifier
-        .windowInsetsPadding(WindowInsets.safeDrawing)
         .padding(12.dp)
         .width(168.dp)
 
 private val TOP_HINT =
     Modifier
-        .windowInsetsPadding(WindowInsets.safeDrawing)
         .padding(top = 70.dp, start = 16.dp, end = 16.dp)
 
 private val TRAY_FADE = Color(20, 16, 34).copy(alpha = 0.88f)
