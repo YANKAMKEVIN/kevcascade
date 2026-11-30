@@ -1,0 +1,212 @@
+name: Natif
+
+# KevAwalé natif (Kotlin Multiplatform + Compose Multiplatform), dans natif/ :
+# qualité et tests (JVM, bureau), APK Android signé testé sur émulateur, appli iOS sur simulateur.
+# À chaque fusion dans main, l'APK est publié :
+# https://github.com/yankamkevin/kevawale/releases/latest/download/kevawale-natif.apk
+
+on:
+  pull_request:
+    paths: ['natif/**', '.github/workflows/natif.yml', 'package.json']
+  push:
+    branches: [main]
+    paths: ['natif/**', '.github/workflows/natif.yml', 'package.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: natif-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: natif
+
+jobs:
+  qualite:
+    name: Style, analyse et tests (JVM + bureau)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: ktlint et detekt
+        run: ./gradlew --no-daemon --continue ktlintCheck detekt
+      - name: Tests du domaine (conformité au jeu web) et couverture
+        run: ./gradlew --no-daemon :kit:core:jvmTest :core:jvmTest :kit:core:koverVerify :core:koverVerify :kit:core:koverLog :core:koverLog
+      - name: Tests de présentation et parcours d'interface (bureau)
+        run: ./gradlew --no-daemon :composeApp:desktopTest
+      - name: Rapports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-natif
+          path: |
+            natif/**/build/reports/
+            natif/**/build/test-results/
+          retention-days: 7
+
+  apk:
+    name: APK Android (debug, release signée, tests instrumentés)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Clé de signature (secrets du dépôt)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/kevin.keystore"
+            echo "KEV_KEYSTORE=$RUNNER_TEMP/kevin.keystore" >> "$GITHUB_ENV"
+            echo "Signature : clé de Kevin." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Secret ANDROID_KEYSTORE_BASE64 absent : APK signé avec une clé de debug jetable."
+          fi
+      - name: Gradle
+        env:
+          KEV_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon :androidApp:assembleDebug :androidApp:assembleDebugAndroidTest :androidApp:assembleRelease
+      - name: Contrôle de l'APK (paquet, version, signature)
+        id: v
+        run: |
+          V=$(node -p "require('../package.json').version")
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          APK=androidApp/build/outputs/apk/release/androidApp-release.apk
+          "$BT/aapt2" dump badging "$APK" | tee badging.txt | head -3
+          grep -q "package: name='dev.kevin.kevawale.natif'" badging.txt
+          grep -q "versionName='$V'" badging.txt
+          "$BT/apksigner" verify --print-certs "$APK" | tee signature.txt
+          if [ -n "${KEV_KEYSTORE:-}" ]; then grep -q "CN=Kevin Creations" signature.txt; fi
+          mkdir -p apk
+          cp "$APK" apk/kevawale-natif.apk
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk apk/kevawale-natif-debug.apk
+          cp androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk apk/kevawale-natif-tests.apk
+          echo "Taille de l'APK natif : $(du -h apk/kevawale-natif.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kevawale-natif-apk
+          path: natif/apk/kevawale-natif.apk
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kevawale-natif-tests
+          path: |
+            natif/apk/kevawale-natif-debug.apk
+            natif/apk/kevawale-natif-tests.apk
+          retention-days: 7
+
+  emulateur:
+    name: Parcours complet sur Android (émulateur)
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kevawale-natif-tests
+          path: natif/apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: kevawale-natif-apk
+          path: natif/apk
+      - name: Accélération matérielle (KVM)
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Émulateur, version publiée puis parcours instrumenté
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_7
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu guest -noaudio -no-boot-anim -camera-back none
+          working-directory: natif
+          script: bash ci/emulateur.sh
+      - name: Captures et journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-android-natif
+          path: natif/captures/
+          retention-days: 7
+
+  ios:
+    name: Appli iOS (tests Kotlin/Native, simulateur iPhone)
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: SDK Android déclaré (inclut les modules d'interface)
+        run: echo "sdk.dir=$ANDROID_HOME" > local.properties
+      - name: Tests Kotlin/Native (simulateur)
+        run: ./gradlew --no-daemon :kit:core:iosSimulatorArm64Test :core:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+      - name: Projet Xcode (XcodeGen)
+        run: |
+          brew install xcodegen
+          cd iosApp && xcodegen generate
+      - name: Compilation (simulateur, sans signature)
+        run: xcodebuild -project iosApp/KevAwale.xcodeproj -scheme KevAwale -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build -quiet
+      - name: Démarrage sur un simulateur iPhone
+        run: bash ci/simulateur.sh iosApp/build/Build/Products/Debug-iphonesimulator/KevAwale.app
+      - name: Captures et journal
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ios-natif
+          path: natif/captures/
+          retention-days: 7
+
+  publier:
+    name: Publication de l'APK natif (Releases)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [qualite, apk, emulateur, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kevawale-natif-apk
+      - name: Release « natif-vX.Y.Z »
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.apk.outputs.version }}
+        run: |
+          TAG="natif-v$V"
+          NOTES="KevAwalé natif $V pour Android (Kotlin + Compose). S'installe à côté de l'appli actuelle. Sur le téléphone : ouvrir ce lien, télécharger kevawale-natif.apk, puis l'ouvrir et autoriser l'installation."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" kevawale-natif.apk --clobber
+          else
+            gh release create "$TAG" kevawale-natif.apk --target "$GITHUB_SHA" --title "KevAwalé natif $V (Android)" --notes "$NOTES" --latest=false
+          fi

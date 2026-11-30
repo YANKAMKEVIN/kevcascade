@@ -1,0 +1,57 @@
+# Règles detekt du projet (au-dessus de la configuration par défaut).
+complexity:
+  LongMethod:
+    threshold: 70
+  LongParameterList:
+    functionThreshold: 8
+    constructorThreshold: 10
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    thresholdInFiles: 25
+    thresholdInClasses: 25
+    thresholdInObjects: 25
+  CyclomaticComplexMethod:
+    threshold: 18
+  ComplexCondition:
+    threshold: 5
+  NestedBlockDepth:
+    threshold: 5
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    max: 5
+  MaxLineLength:
+    maxLineLength: 140
+  WildcardImport:
+    active: true
+  UnusedPrivateMember:
+    active: true
+    # Les aperçus (@Preview) ne sont appelés que par l'IDE.
+    ignoreAnnotated: ['Preview']
+  ForbiddenComment:
+    active: false
+  LoopWithTooManyJumpStatements:
+    maxJumpCount: 3
+  DestructuringDeclarationWithTooManyEntries:
+    maxDestructuringEntries: 4
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+    # Noms de tests en phrases entre accents graves (convention Kotlin).
+    excludes: ['**/commonTest/**', '**/jvmTest/**', '**/desktopTest/**', '**/androidTest/**', '**/iosTest/**']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][_A-Z0-9]*'
+  MatchingDeclarationName:
+    active: false
+exceptions:
+  TooGenericExceptionCaught:
+    active: true
+    allowedExceptionNameRegex: '_|(ignore|expected).*'
+  SwallowedException:
+    ignoredExceptionTypes: ['NumberFormatException', 'SerializationException', 'IllegalArgumentException', 'IllegalStateException']
+performance:
+  # Copie d'un tableau de deux ou trois éléments : sans effet mesurable ici.
+  SpreadOperator:
+    active: false

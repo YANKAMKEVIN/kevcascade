@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titre -->
+    <string name="title_name">Kevawalé</string>
+    <string name="title_tagline">Le jeu des semailles, de Ebolowa à Foumban</string>
+    <string name="title_resume">Reprendre la partie</string>
+    <string name="title_campaign">La Route des Maîtres</string>
+    <string name="title_campaign_stars">La Route des Maîtres · %1$d ★</string>
+    <string name="title_quick">Partie rapide</string>
+    <string name="title_duo">Deux joueurs</string>
+    <string name="title_rules">Règles</string>
+    <string name="title_settings">Réglages</string>
+    <string name="title_footnote">Awalé, variante abapa · v%1$s</string>
+    <string name="back">Retour</string>
+
+    <!-- Route des Maîtres -->
+    <string name="campaign_title">La Route des Maîtres</string>
+    <string name="campaign_stars">%1$d / %2$d étoiles</string>
+    <string name="campaign_place">%1$d. %2$s</string>
+    <string name="campaign_locked_name">Maître inconnu</string>
+    <string name="campaign_locked_text">Bats le Maître précédent pour découvrir cette étape.</string>
+    <string name="campaign_locked">Étape verrouillée</string>
+    <string name="intro_lesson">Leçon · </string>
+    <string name="intro_challenge">Défier %1$s</string>
+    <string name="intro_you_start">Tu commences.</string>
+    <string name="intro_master_starts">%1$s commence.</string>
+    <string name="goal_win">Gagner la partie</string>
+    <string name="goal_margin">Gagner avec %1$d graines d’avance ou plus</string>
+    <string name="goal_pure">Gagner sans conseil ni retour arrière</string>
+    <string name="goal_fast">Gagner en %1$d coups au plus (les deux joueurs)</string>
+    <string name="goal_clean">Gagner en concédant %1$d graines au plus</string>
+    <string name="stars_earned">%1$d étoiles sur %2$d</string>
+
+    <!-- Partie rapide -->
+    <string name="quick_title">Partie rapide</string>
+    <string name="quick_subtitle">Choisis ton adversaire</string>
+    <string name="quick_starter">Qui commence ?</string>
+    <string name="quick_starter_me">Moi</string>
+    <string name="quick_starter_them">L’adversaire</string>
+    <string name="quick_starter_random">Au hasard</string>
+    <string name="quick_play">Jouer</string>
+    <string name="quick_level">Niveau %1$d sur %2$d</string>
+    <plurals name="quick_wins">
+        <item quantity="one">%1$d victoire</item>
+        <item quantity="other">%1$d victoires</item>
+    </plurals>
+    <plurals name="quick_losses">
+        <item quantity="one">%1$d défaite</item>
+        <item quantity="other">%1$d défaites</item>
+    </plurals>
+    <plurals name="quick_draws">
+        <item quantity="one">%1$d nulle</item>
+        <item quantity="other">%1$d nulles</item>
+    </plurals>
+
+    <!-- Règles -->
+    <string name="rules_title">Règles de l’awalé</string>
+    <string name="rules_subtitle">Variante abapa, celle des tournois</string>
+    <string name="rule_1_title">Le plateau</string>
+    <string name="rule_1_text">Deux rangées de six cases, quatre graines dans chacune : 48 graines en tout. Ta rangée est celle du bas (ou de droite sur téléphone). Ton grenier recueille tes prises.</string>
+    <string name="rule_2_title">Semer</string>
+    <string name="rule_2_text">Prends toutes les graines d’une de tes cases et dépose-les une à une dans les cases suivantes, dans le sens inverse des aiguilles d’une montre. Avec 12 graines ou plus, tu fais le tour et tu sautes la case de départ.</string>
+    <string name="rule_3_title">Capturer</string>
+    <string name="rule_3_text">Si ta dernière graine tombe chez l’adversaire et que la case compte alors 2 ou 3 graines, tu les prends. Puis tu remontes : chaque case adverse précédente à 2 ou 3 graines est prise aussi.</string>
+    <string name="rule_4_title">Le grand chelem</string>
+    <string name="rule_4_text">Une capture qui viderait tout le camp adverse n’a pas lieu : le coup se joue, mais tu ne prends rien.</string>
+    <string name="rule_5_title">Nourrir</string>
+    <string name="rule_5_text">Si ton adversaire n’a plus aucune graine, tu dois jouer un coup qui lui en donne. Si c’est impossible, la partie s’arrête et chacun ramasse les graines de son camp.</string>
+    <string name="rule_6_title">Gagner</string>
+    <string name="rule_6_text">Le premier à capturer 25 graines gagne. À 24 partout, c’est une partie nulle. Si plus rien ne se passe pendant longtemps, chacun ramasse son camp et on compte.</string>
+    <string name="rule_tip_title">Astuce</string>
+    <string name="rule_tip_text">Appuie longuement sur une case : l’aperçu montre où tombe ta dernière graine et quelles cases tu captures (en orange). Lâche pour jouer, glisse hors de la case pour renoncer.</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_music">Musique</string>
+    <string name="settings_sfx">Effets sonores</string>
+    <string name="settings_haptics">Vibrations</string>
+    <string name="settings_preview">Aperçu des coups</string>
+    <string name="settings_speed">Vitesse des semailles</string>
+    <string name="speed_calm">Posée</string>
+    <string name="speed_normal">Normale</string>
+    <string name="speed_brisk">Vive</string>
+    <string name="settings_reset">Effacer la progression</string>
+    <string name="settings_reset_confirm">Confirmer : tout effacer</string>
+
+    <!-- Partie -->
+    <string name="player_me">Toi</string>
+    <string name="player_me_status">Sud</string>
+    <string name="player_duo_south">Joueur Sud</string>
+    <string name="player_duo_south_status">Rangée du bas</string>
+    <string name="player_duo_north">Joueur Nord</string>
+    <string name="player_duo_north_status">Rangée du haut</string>
+    <string name="player_level_status">Adversaire · niveau %1$d/%2$d</string>
+    <string name="status_your_turn">À toi de jouer</string>
+    <string name="status_thinking">réfléchit</string>
+    <string name="action_undo">Annuler le dernier coup</string>
+    <string name="action_hint">Conseil</string>
+    <string name="action_menu">Menu</string>
+    <string name="toast_capture">Capture +%1$d</string>
+    <string name="toast_capture_by">%1$s +%2$d</string>
+    <string name="toast_grand_slam">Grand chelem : capture annulée</string>
+    <string name="toast_famine">Famine : chacun ramasse son camp</string>
+    <string name="toast_stalled">Partie bloquée : chacun ramasse son camp</string>
+    <string name="toast_must_feed">Ton adversaire n’a plus de graines : tu dois le nourrir.</string>
+    <string name="board_description">Plateau d’awalé</string>
+    <string name="pit_description">Case %1$d, %2$d graines</string>
+    <string name="pit_playable">jouable</string>
+    <string name="pit_advised">conseillée</string>
+    <string name="store_description">Grenier de %1$s : %2$d graines</string>
+
+    <!-- Pause et résultat -->
+    <string name="pause_title">Pause</string>
+    <string name="pause_resume">Continuer</string>
+    <string name="pause_restart">Recommencer</string>
+    <string name="pause_resign">Abandonner</string>
+    <string name="pause_quit">Quitter (partie gardée)</string>
+    <string name="result_victory">Victoire</string>
+    <string name="result_defeat">Défaite</string>
+    <string name="result_draw">Partie nulle</string>
+    <string name="result_wins">%1$s gagne</string>
+    <string name="reason_famine">Famine : chacun a ramassé son camp.</string>
+    <string name="reason_stalled">Partie bloquée : chacun a ramassé son camp.</string>
+    <string name="reason_resign">Abandon.</string>
+    <string name="result_unlocked">Nouvelle étape : %1$s</string>
+    <string name="result_next">Maître suivant</string>
+    <string name="result_ending">Voir la fin</string>
+    <string name="result_again">Rejouer</string>
+    <string name="result_menu">Menu principal</string>
+
+    <!-- Fin -->
+    <string name="ending_crown">Maître des Graines d’Or</string>
+    <string name="ending_quote">D’Ebolowa à Foumban, huit maîtres se sont inclinés. Les anciens disent que les graines choisissent leur joueur. Elles t’ont choisi.</string>
+    <string name="ending_stars">%1$d étoiles sur %2$d. Les étoiles manquantes t’attendent encore sur la route.</string>
+    <string name="ending_done">Retour au village</string>
+</resources>
