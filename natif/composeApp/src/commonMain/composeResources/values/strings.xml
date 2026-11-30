@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Titre -->
+    <string name="title_logo">Mécanimo</string>
+    <string name="title_tagline">Place, lance… et regarde la réaction en chaîne rallumer les lanternes.</string>
+    <string name="title_play">Jouer</string>
+    <string name="title_continue">Continuer</string>
+    <string name="title_levels">Niveaux</string>
+    <string name="title_settings">Réglages</string>
+    <string name="title_credit">Mécanimo · %1$d / %2$d étoiles</string>
+
+    <!-- Carte -->
+    <string name="map_title">Les dioramas</string>
+    <string name="map_stars">★ %1$d / %2$d</string>
+    <string name="map_back">Retour</string>
+    <string name="map_level">Niveau %1$s %2$s</string>
+    <string name="map_level_locked">Niveau %1$s %2$s (verrouillé)</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Réglages</string>
+    <string name="settings_sfx">Effets sonores</string>
+    <string name="settings_music">Musique</string>
+    <string name="settings_haptics">Vibrations</string>
+    <string name="settings_reset">Effacer la progression</string>
+    <string name="settings_reset_confirm">Toucher encore pour confirmer</string>
+    <string name="settings_close">Fermer</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Niveau -->
+    <string name="level_back">Retour à la carte</string>
+    <string name="level_sparks">Étincelles</string>
+    <string name="level_launch">Lancer</string>
+    <string name="level_stop">Arrêter</string>
+    <string name="level_rotate_left">Tourner à gauche</string>
+    <string name="level_rotate_right">Tourner à droite</string>
+    <string name="level_remove">Retirer la pièce</string>
+    <string name="level_clear">Tout retirer</string>
+    <string name="level_failed">Lumi s’est arrêtée… Ajuste tes pièces !</string>
+    <string name="level_board">Plateau du niveau</string>
+    <string name="piece_plank">Planche</string>
+    <string name="piece_spring">Ressort</string>
+    <string name="piece_fan">Ventilateur</string>
+    <string name="piece_stock">%1$s : %2$d en réserve</string>
+
+    <!-- Résultat -->
+    <string name="result_label">Niveau réussi</string>
+    <string name="result_title_1">Lanterne allumée !</string>
+    <string name="result_title_2">Joli coup !</string>
+    <string name="result_title_3">Réaction parfaite !</string>
+    <string name="result_sparks">Étincelles : %1$d / %2$d</string>
+    <string name="result_done">Niveau réussi</string>
+    <string name="result_retry">Rejouer</string>
+    <string name="result_next">Suivant</string>
+    <string name="result_map">Carte</string>
+
+    <!-- Sauvegarde -->
+    <string name="save_alert">Sauvegarde impossible : la mémoire de l’appareil est pleine ou bloquée. Ta progression reste gardée tant que l’appli est ouverte.</string>
+    <string name="save_alert_ok">Compris</string>
+</resources>
