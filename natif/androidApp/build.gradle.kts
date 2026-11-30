@@ -13,14 +13,14 @@ val semver = webVersion.split('.').map { it.toInt() }
 val keystore: String? = System.getenv("KEV_KEYSTORE")?.takeIf { file(it).exists() }
 
 android {
-    namespace = "dev.kevin.kevawale.android"
+    namespace = "dev.kevin.kevcascade.android"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
             .toInt()
 
     defaultConfig {
-        applicationId = "dev.kevin.kevawale.natif"
+        applicationId = "dev.kevin.kevcascade.natif"
         minSdk =
             libs.versions.android.minSdk
                 .get()
