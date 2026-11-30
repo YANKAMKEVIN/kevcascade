@@ -20,6 +20,7 @@ class SimulationConformanceTest {
 
     private fun empreinte(actors: List<Actor>): String {
         var h = 0x811c9dc5.toInt()
+
         fun add(v: Double) {
             var b = (v + 0.0).toRawBits()
             repeat(8) {
@@ -42,7 +43,15 @@ class SimulationConformanceTest {
     private fun event(e: SimEvent): Map<String, Any> =
         when (e) {
             SimEvent.Launch -> mapOf("type" to "launch")
-            is SimEvent.Impact -> mapOf("type" to "impact", "x" to e.x, "y" to e.y, "speed" to e.speed, "kind" to e.kind.code, "other" to e.other.code)
+            is SimEvent.Impact ->
+                mapOf(
+                    "type" to "impact",
+                    "x" to e.x,
+                    "y" to e.y,
+                    "speed" to e.speed,
+                    "kind" to e.kind.code,
+                    "other" to e.other.code,
+                )
             is SimEvent.Domino -> mapOf("type" to "domino", "x" to e.x, "y" to e.y, "index" to e.index.toDouble())
             is SimEvent.Button -> mapOf("type" to "button", "x" to e.x, "y" to e.y, "id" to e.id)
             is SimEvent.Trigger -> mapOf("type" to "trigger", "id" to e.id)

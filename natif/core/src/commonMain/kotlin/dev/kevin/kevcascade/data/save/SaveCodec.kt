@@ -41,7 +41,11 @@ object SaveCodec {
         data.levels.entries.forEachIndexed { i, (id, r) ->
             if (i > 0) sb.append(',')
             sb.append(JsJson.quote(id)).append(":{\"solved\":").append(r.solved)
-            sb.append(",\"stars\":").append(r.stars).append(",\"sparks\":").append(r.sparks)
+            sb
+                .append(",\"stars\":")
+                .append(r.stars)
+                .append(",\"sparks\":")
+                .append(r.sparks)
             sb.append(",\"pieces\":").append(r.pieces).append('}')
         }
         sb.append("},\"drafts\":{")
@@ -58,9 +62,17 @@ object SaveCodec {
             sb.append(']')
         }
         val s = data.settings
-        sb.append("},\"settings\":{\"sfx\":").append(s.sfx).append(",\"music\":").append(s.music)
+        sb
+            .append("},\"settings\":{\"sfx\":")
+            .append(s.sfx)
+            .append(",\"music\":")
+            .append(s.music)
         sb.append(",\"haptics\":").append(s.haptics).append('}')
-        sb.append(",\"stats\":{\"launches\":").append(data.stats.launches).append(",\"wins\":").append(data.stats.wins)
+        sb
+            .append(",\"stats\":{\"launches\":")
+            .append(data.stats.launches)
+            .append(",\"wins\":")
+            .append(data.stats.wins)
         sb.append("}}")
         return sb.toString()
     }
@@ -148,7 +160,8 @@ object SaveCodec {
                 "version" to JsonPrimitive(SaveData.VERSION),
                 "levels" to JsonObject(levels),
                 "drafts" to JsonObject(emptyMap()),
-                "settings" to JsonObject(mapOf("sfx" to JsonPrimitive(sound), "music" to JsonPrimitive(sound), "haptics" to JsonPrimitive(true))),
+                "settings" to
+                    JsonObject(mapOf("sfx" to JsonPrimitive(sound), "music" to JsonPrimitive(sound), "haptics" to JsonPrimitive(true))),
                 "stats" to JsonObject(mapOf("launches" to JsonPrimitive(0), "wins" to JsonPrimitive(0))),
             ),
         )

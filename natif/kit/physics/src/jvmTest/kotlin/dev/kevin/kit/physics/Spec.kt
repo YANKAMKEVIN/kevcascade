@@ -15,9 +15,15 @@ internal object Spec {
 }
 
 /** Double écrit par ses 64 bits en hexadécimal. */
-internal fun JsonElement.bits(): Double = java.lang.Long.parseUnsignedLong(jsonPrimitive.content, 16).let(Double::fromBits)
+internal fun JsonElement.bits(): Double =
+    java.lang.Long
+        .parseUnsignedLong(jsonPrimitive.content, 16)
+        .let(Double::fromBits)
 
-internal fun hex(v: Double): String = java.lang.Long.toUnsignedString(v.toRawBits(), 16).padStart(16, '0')
+internal fun hex(v: Double): String =
+    java.lang.Long
+        .toUnsignedString(v.toRawBits(), 16)
+        .padStart(16, '0')
 
 /** Même empreinte FNV-1a que `natif/outils/fixtures/commun.ts`. */
 internal class Empreinte {

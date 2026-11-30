@@ -30,7 +30,15 @@ class AtelierConformanceTest {
 
     private fun result(el: JsonElement): EditResult {
         val o = el.obj
-        return EditResult(o["placements"]!!.placements(), o["error"].optS()?.let { code -> enumValues<dev.kevin.kevcascade.domain.atelier.PlacementError>().first { it.code == code } })
+        return EditResult(
+            o["placements"]!!.placements(),
+            o["error"].optS()?.let { code ->
+                enumValues<dev.kevin.kevcascade.domain.atelier.PlacementError>().first {
+                    it.code ==
+                        code
+                }
+            },
+        )
     }
 
     @Test
@@ -61,7 +69,13 @@ class AtelierConformanceTest {
                 val check = Placements.validate(level, set)
                 val expected = e.obj["check"]!!.obj
                 assertEquals(expected["ok"]!!.b, check.ok)
-                assertEquals(expected["errors"]!!.arr.map { it.obj["index"]!!.i to it.obj["reason"]!!.s }, check.errors.map { it.index to it.reason.code })
+                assertEquals(
+                    expected["errors"]!!.arr.map { it.obj["index"]!!.i to it.obj["reason"]!!.s },
+                    check.errors.map {
+                        it.index to
+                            it.reason.code
+                    },
+                )
                 assertEquals(e.obj["stock"]!!.arr.map { it.i }, PieceKind.entries.map { Placements.stockLeft(level, set, it) })
             }
             assertEquals(o["boites"]!!.arr.map { if (it.isNull) null else it.obb() }, level.entities.map { Placements.entityBox(it) })
@@ -95,7 +109,12 @@ class AtelierConformanceTest {
                 assertEquals(result(r.obj["moins"]!!), Editor.rotatePiece(level, sol, i, -1).z())
             }
             o["retraits"]!!.arr.forEachIndexed { i, r -> assertEquals(r.placements(), Editor.removePiece(sol, i).map { it.z() }) }
-            o["contours"]!!.arr.forEachIndexed { i, c -> assertEquals(c.arr.map { it.point() }, Editor.pieceOutline(sol[i]).map { it.z() }) }
+            o["contours"]!!.arr.forEachIndexed {
+                i,
+                c,
+                ->
+                assertEquals(c.arr.map { it.point() }, Editor.pieceOutline(sol[i]).map { it.z() })
+            }
         }
     }
 

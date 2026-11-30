@@ -63,7 +63,7 @@ kotlin {
 }
 
 android {
-    namespace = "dev.kevin.kevawale.app"
+    namespace = "dev.kevin.kevcascade.app"
     compileSdk =
         libs.versions.android.compileSdk
             .get()
@@ -82,12 +82,12 @@ android {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "dev.kevin.kevawale.resources"
+    packageOfResClass = "dev.kevin.kevcascade.resources"
     generateResClass = always
 }
 
 compose.desktop {
     application {
-        mainClass = "dev.kevin.kevawale.MainKt"
+        mainClass = "dev.kevin.kevcascade.MainKt"
     }
 }

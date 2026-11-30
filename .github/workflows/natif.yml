@@ -1,9 +1,9 @@
 name: Natif
 
-# KevAwalé natif (Kotlin Multiplatform + Compose Multiplatform), dans natif/ :
+# Mécanimo natif (Kotlin Multiplatform + Compose Multiplatform), dans natif/ :
 # qualité et tests (JVM, bureau), APK Android signé testé sur émulateur, appli iOS sur simulateur.
 # À chaque fusion dans main, l'APK est publié :
-# https://github.com/yankamkevin/kevawale/releases/latest/download/kevawale-natif.apk
+# https://github.com/yankamkevin/kevcascade/releases/latest/download/kevcascade-natif.apk
 
 on:
   pull_request:
@@ -39,7 +39,7 @@ jobs:
       - name: ktlint et detekt
         run: ./gradlew --no-daemon --continue ktlintCheck detekt
       - name: Tests du domaine (conformité au jeu web) et couverture
-        run: ./gradlew --no-daemon :kit:core:jvmTest :core:jvmTest :kit:core:koverVerify :core:koverVerify :kit:core:koverLog :core:koverLog
+        run: ./gradlew --no-daemon :kit:core:jvmTest :kit:physics:jvmTest :core:jvmTest :kit:core:koverVerify :kit:physics:koverVerify :core:koverVerify :kit:core:koverLog :kit:physics:koverLog :core:koverLog
       - name: Tests de présentation et parcours d'interface (bureau)
         run: ./gradlew --no-daemon :composeApp:desktopTest
       - name: Rapports
@@ -87,27 +87,27 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           APK=androidApp/build/outputs/apk/release/androidApp-release.apk
           "$BT/aapt2" dump badging "$APK" | tee badging.txt | head -3
-          grep -q "package: name='dev.kevin.kevawale.natif'" badging.txt
+          grep -q "package: name='dev.kevin.kevcascade.natif'" badging.txt
           grep -q "versionName='$V'" badging.txt
           "$BT/apksigner" verify --print-certs "$APK" | tee signature.txt
           if [ -n "${KEV_KEYSTORE:-}" ]; then grep -q "CN=Kevin Creations" signature.txt; fi
           mkdir -p apk
-          cp "$APK" apk/kevawale-natif.apk
-          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk apk/kevawale-natif-debug.apk
-          cp androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk apk/kevawale-natif-tests.apk
-          echo "Taille de l'APK natif : $(du -h apk/kevawale-natif.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          cp "$APK" apk/kevcascade-natif.apk
+          cp androidApp/build/outputs/apk/debug/androidApp-debug.apk apk/kevcascade-natif-debug.apk
+          cp androidApp/build/outputs/apk/androidTest/debug/androidApp-debug-androidTest.apk apk/kevcascade-natif-tests.apk
+          echo "Taille de l'APK natif : $(du -h apk/kevcascade-natif.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
-          name: kevawale-natif-apk
-          path: natif/apk/kevawale-natif.apk
+          name: kevcascade-natif-apk
+          path: natif/apk/kevcascade-natif.apk
           retention-days: 30
       - uses: actions/upload-artifact@v4
         with:
-          name: kevawale-natif-tests
+          name: kevcascade-natif-tests
           path: |
-            natif/apk/kevawale-natif-debug.apk
-            natif/apk/kevawale-natif-tests.apk
+            natif/apk/kevcascade-natif-debug.apk
+            natif/apk/kevcascade-natif-tests.apk
           retention-days: 7
 
   emulateur:
@@ -119,11 +119,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: kevawale-natif-tests
+          name: kevcascade-natif-tests
           path: natif/apk
       - uses: actions/download-artifact@v4
         with:
-          name: kevawale-natif-apk
+          name: kevcascade-natif-apk
           path: natif/apk
       - name: Accélération matérielle (KVM)
         working-directory: .
@@ -165,15 +165,15 @@ jobs:
       - name: SDK Android déclaré (inclut les modules d'interface)
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
       - name: Tests Kotlin/Native (simulateur)
-        run: ./gradlew --no-daemon :kit:core:iosSimulatorArm64Test :core:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
+        run: ./gradlew --no-daemon :kit:core:iosSimulatorArm64Test :kit:physics:iosSimulatorArm64Test :core:iosSimulatorArm64Test :composeApp:iosSimulatorArm64Test
       - name: Projet Xcode (XcodeGen)
         run: |
           brew install xcodegen
           cd iosApp && xcodegen generate
       - name: Compilation (simulateur, sans signature)
-        run: xcodebuild -project iosApp/KevAwale.xcodeproj -scheme KevAwale -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build -quiet
+        run: xcodebuild -project iosApp/Mecanimo.xcodeproj -scheme Mecanimo -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath iosApp/build CODE_SIGNING_ALLOWED=NO build -quiet
       - name: Démarrage sur un simulateur iPhone
-        run: bash ci/simulateur.sh iosApp/build/Build/Products/Debug-iphonesimulator/KevAwale.app
+        run: bash ci/simulateur.sh iosApp/build/Build/Products/Debug-iphonesimulator/Mecanimo.app
       - name: Captures et journal
         if: always()
         uses: actions/upload-artifact@v4
@@ -197,16 +197,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: kevawale-natif-apk
+          name: kevcascade-natif-apk
       - name: Release « natif-vX.Y.Z »
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.apk.outputs.version }}
         run: |
           TAG="natif-v$V"
-          NOTES="KevAwalé natif $V pour Android (Kotlin + Compose). S'installe à côté de l'appli actuelle. Sur le téléphone : ouvrir ce lien, télécharger kevawale-natif.apk, puis l'ouvrir et autoriser l'installation."
+          NOTES="Mécanimo natif $V pour Android (Kotlin + Compose). S'installe à côté de l'appli actuelle. Sur le téléphone : ouvrir ce lien, télécharger kevcascade-natif.apk, puis l'ouvrir et autoriser l'installation."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" kevawale-natif.apk --clobber
+            gh release upload "$TAG" kevcascade-natif.apk --clobber
           else
-            gh release create "$TAG" kevawale-natif.apk --target "$GITHUB_SHA" --title "KevAwalé natif $V (Android)" --notes "$NOTES" --latest=false
+            gh release create "$TAG" kevcascade-natif.apk --target "$GITHUB_SHA" --title "Mécanimo natif $V (Android)" --notes "$NOTES" --latest=false
           fi

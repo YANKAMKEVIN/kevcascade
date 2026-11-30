@@ -144,7 +144,10 @@ internal class WorldBuilder private constructor(
                 val body = world.createBody(BodyDef(type = BodyType.STATIC, position = Vec2(e.x, e.y), angle = angle * DEG))
                 body.createFixture(PolygonShape.box(Dim.BUTTON_W / 2, Dim.BUTTON_H / 2), Mat.wood)
                 val up = rotate(0.0, -Dim.BUTTON_H / 2 - BUTTON_SENSOR_LIFT, angle)
-                body.createFixture(PolygonShape.box(Dim.BUTTON_W / 2 - BUTTON_SENSOR_INSET, BUTTON_SENSOR_HALF_H, Vec2(up.x, up.y)), Mat.sensor)
+                body.createFixture(
+                    PolygonShape.box(Dim.BUTTON_W / 2 - BUTTON_SENSOR_INSET, BUTTON_SENSOR_HALF_H, Vec2(up.x, up.y)),
+                    Mat.sensor,
+                )
                 actor(ActorKind.BUTTON, e.x, e.y, body, e.id, Dim.BUTTON_W, Dim.BUTTON_H, angle = angle)
             }
             is EntityDef.Gate -> actor(ActorKind.GATE, e.x, e.y, staticBox(e.x, e.y, e.w, e.h, 0.0), e.id, e.w, e.h, heldBy = e.heldBy)

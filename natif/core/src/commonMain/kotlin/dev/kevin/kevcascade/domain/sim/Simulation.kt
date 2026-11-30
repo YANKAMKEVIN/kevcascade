@@ -195,7 +195,7 @@ class Simulation(
                 }
             }
             ActorKind.FIRECRACKER ->
-                if (!sensor && otherDynamic && !self.gone && self.heldBy.isNullOrEmpty() && speedOf(other) > FIRECRACKER_MIN_SPEED) {
+                if (!sensor && otherDynamic && isLoose(self) && speedOf(other) > FIRECRACKER_MIN_SPEED) {
                     pending.add { explode(self) }
                 }
             ActorKind.BALL -> if (!sensor) reportImpact(self, other, c)
@@ -203,6 +203,9 @@ class Simulation(
             else -> Unit
         }
     }
+
+    /** En jeu et tenu par personne (un pétard porté par une pince n'explose pas). */
+    private fun isLoose(a: Actor): Boolean = !a.gone && a.heldBy.isNullOrEmpty()
 
     private fun speedOf(a: Actor): Double {
         val v = a.body?.getLinearVelocity() ?: return 0.0

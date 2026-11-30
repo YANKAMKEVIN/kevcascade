@@ -1,4 +1,4 @@
-package dev.kevin.kevawale.android
+package dev.kevin.kevcascade.android
 
 import android.content.Context
 import android.content.Intent
@@ -7,9 +7,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import dev.kevin.kevawale.App
-import dev.kevin.kevawale.di.appModules
-import dev.kevin.kevawale.presentation.AppConfig
+import dev.kevin.kevcascade.App
+import dev.kevin.kevcascade.di.appModules
+import dev.kevin.kevcascade.presentation.AppConfig
 import dev.kevin.kit.ui.AndroidHaptics
 import dev.kevin.kit.ui.AndroidSounds
 import dev.kevin.kit.ui.AndroidStore
@@ -28,18 +28,15 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Mode rapide pour les parcours automatisés (animations instantanées). */
+        /** Mode rapide pour les parcours automatisés (réactions accélérées). */
         const val EXTRA_FAST = "rapide"
 
-        /** Profondeur maximale de l'IA pour les parcours automatisés. */
-        const val EXTRA_AI_CAP = "capia"
-
-        private const val STORE = "kevawale"
+        /** Préférences où vit la sauvegarde (clés `kevcascade.save` et `kevcascade.save.bak`, comme le web). */
+        const val STORE = "kevcascade"
 
         fun configFrom(intent: Intent?): AppConfig =
             AppConfig(
                 fast = intent?.getBooleanExtra(EXTRA_FAST, false) ?: false,
-                aiCap = intent?.getIntExtra(EXTRA_AI_CAP, 0) ?: 0,
                 version = BuildConfig.VERSION_NAME,
             )
 

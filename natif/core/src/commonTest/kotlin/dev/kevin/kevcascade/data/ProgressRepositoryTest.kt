@@ -55,7 +55,10 @@ class ProgressRepositoryTest {
         assertEquals(data, ProgressRepositoryImpl(store).progress.value)
         assertTrue(store.read(SaveStore.SAVE_KEY)!!.startsWith("{\"payload\":"))
         ResetProgressUseCase(repo)()
-        assertTrue(repo.progress.value.levels.isEmpty())
+        assertTrue(
+            repo.progress.value.levels
+                .isEmpty(),
+        )
     }
 
     @Test

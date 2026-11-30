@@ -107,5 +107,5 @@ for (const w of WORLDS) {
     '',
   ].join('\n');
   writeFileSync(new URL(`${OBJ[w.id]}.kt`, dir), src);
-  console.log(`${OBJ[w.id]}.kt`);
+  process.stdout.write(`${OBJ[w.id]}.kt\n`);
 }

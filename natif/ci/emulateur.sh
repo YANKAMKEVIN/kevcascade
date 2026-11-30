@@ -2,14 +2,14 @@
 # Sur l'émulateur : 1) la version publiée (release, R8) démarre et reste en vie ;
 # 2) parcours instrumenté complet (debug, mode rapide). Captures dans natif/captures/.
 set -euo pipefail
-PKG=dev.kevin.kevawale.natif
+PKG=dev.kevin.kevcascade.natif
 OUT=captures
 mkdir -p "$OUT"
 adb logcat -c || true
 
 echo "== Version publiée (release)"
-adb install -r apk/kevawale-natif.apk
-adb shell am start -W -n "$PKG/dev.kevin.kevawale.android.MainActivity"
+adb install -r apk/kevcascade-natif.apk
+adb shell am start -W -n "$PKG/dev.kevin.kevcascade.android.MainActivity"
 sleep 12
 adb exec-out screencap -p > "$OUT/release-titre.png"
 if ! adb shell pidof "$PKG" >/dev/null; then
@@ -22,8 +22,8 @@ fi
 adb uninstall "$PKG"
 
 echo "== Parcours instrumenté (debug)"
-adb install -r apk/kevawale-natif-debug.apk
-adb install -r apk/kevawale-natif-tests.apk
+adb install -r apk/kevcascade-natif-debug.apk
+adb install -r apk/kevcascade-natif-tests.apk
 set +e
 adb shell am instrument -w -r "$PKG.test/androidx.test.runner.AndroidJUnitRunner" | tee "$OUT/instrumentation.txt"
 set -e

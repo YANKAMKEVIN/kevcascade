@@ -34,6 +34,7 @@ enum class ActorKind(
 }
 
 /** Ce que voit le rendu : un objet du niveau dans son état courant. */
+@Suppress("LongParameterList")
 class Actor internal constructor(
     val uid: Int,
     val kind: ActorKind,

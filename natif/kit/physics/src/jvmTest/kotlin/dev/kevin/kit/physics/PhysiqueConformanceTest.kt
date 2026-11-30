@@ -46,29 +46,31 @@ class PhysiqueConformanceTest {
     ) {
         val world = World(Vec2(0.0, scene["gravite"]!!.d))
         val bodies =
-            scene["corps"]!!.jsonArray.mapIndexed { i, el ->
-                val c = el.jsonObject
-                val b =
-                    world.createBody(
-                        BodyDef(
-                            type = if (c["type"]!!.jsonPrimitive.content == "dynamic") BodyType.DYNAMIC else BodyType.STATIC,
-                            position = Vec2(c["x"]!!.d, c["y"]!!.d),
-                            angle = c["angle"]!!.d,
-                            bullet = c["bullet"]!!.jsonPrimitive.boolean,
-                            linearDamping = c["linearDamping"]!!.d,
-                            angularDamping = c["angularDamping"]!!.d,
-                        ),
-                    )
-                for (fe in c["fixtures"]!!.jsonArray) {
-                    val f = fe.jsonObject
-                    b.createFixture(
-                        shape(f["shape"]!!.jsonObject),
-                        FixtureDef(f["friction"]!!.d, f["restitution"]!!.d, f["density"]!!.d, f["sensor"]!!.jsonPrimitive.boolean),
-                    )
-                }
-                b.userData = i
-                b
-            }.toMutableList<Body?>()
+            scene["corps"]!!
+                .jsonArray
+                .mapIndexed { i, el ->
+                    val c = el.jsonObject
+                    val b =
+                        world.createBody(
+                            BodyDef(
+                                type = if (c["type"]!!.jsonPrimitive.content == "dynamic") BodyType.DYNAMIC else BodyType.STATIC,
+                                position = Vec2(c["x"]!!.d, c["y"]!!.d),
+                                angle = c["angle"]!!.d,
+                                bullet = c["bullet"]!!.jsonPrimitive.boolean,
+                                linearDamping = c["linearDamping"]!!.d,
+                                angularDamping = c["angularDamping"]!!.d,
+                            ),
+                        )
+                    for (fe in c["fixtures"]!!.jsonArray) {
+                        val f = fe.jsonObject
+                        b.createFixture(
+                            shape(f["shape"]!!.jsonObject),
+                            FixtureDef(f["friction"]!!.d, f["restitution"]!!.d, f["density"]!!.d, f["sensor"]!!.jsonPrimitive.boolean),
+                        )
+                    }
+                    b.userData = i
+                    b
+                }.toMutableList<Body?>()
         for (pe in scene["pivots"]!!.jsonArray) {
             val p = pe.jsonObject
             world.createJoint(RevoluteJoint(bodies[p["a"]!!.i]!!, bodies[p["b"]!!.i]!!, Vec2(p["x"]!!.d, p["y"]!!.d)))

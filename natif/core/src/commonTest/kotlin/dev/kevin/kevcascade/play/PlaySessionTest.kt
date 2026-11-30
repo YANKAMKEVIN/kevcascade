@@ -3,6 +3,7 @@ package dev.kevin.kevcascade.play
 import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.model.PieceKind
 import dev.kevin.kevcascade.domain.model.Placement
+import dev.kevin.kevcascade.domain.play.HapticCue
 import dev.kevin.kevcascade.domain.play.PlayCue
 import dev.kevin.kevcascade.domain.play.PlayMode
 import dev.kevin.kevcascade.domain.play.PlaySession
@@ -74,7 +75,7 @@ class PlaySessionTest {
         assertTrue(s.hintVisible == (level.hint != null))
         s.launch()
         assertFalse(s.hintVisible)
-        assertEquals(UiCue.LAUNCH, (s.drain().first() as PlayCue.Ui).cue)
+        assertEquals(listOf(PlayCue.Reset, PlayCue.Ui(UiCue.LAUNCH)), s.drain())
         var failed = false
         var t = 0.0
         while (t < 40 && !(failed && s.mode == PlayMode.EDIT)) {
@@ -116,8 +117,8 @@ class PlaySessionTest {
         val events = cues.filterIsInstance<PlayCue.Sim>().flatMap { it.events }
         assertTrue(events.any { it is SimEvent.Explode })
         assertTrue(events.any { it is SimEvent.Goal })
-        assertTrue(PlayCue.Vibrate(listOf(35L)) in cues)
-        assertTrue(PlayCue.Vibrate(listOf(20L, 40L, 30L)) in cues)
+        assertTrue(PlayCue.Vibrate(HapticCue.EXPLODE) in cues)
+        assertTrue(PlayCue.Vibrate(HapticCue.GOAL) in cues)
     }
 
     @Test

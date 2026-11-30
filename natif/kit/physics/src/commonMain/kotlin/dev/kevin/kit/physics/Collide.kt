@@ -101,7 +101,7 @@ internal object Collide {
         manifold.points[0].id.setFeatures(0, FeatureType.VERTEX, 0, FeatureType.VERTEX)
     }
 
-    private class MaxSeparation {
+    private class SeparationResult {
         var maxSeparation = 0.0
         var bestIndex = 0
     }
@@ -111,7 +111,7 @@ internal object Collide {
         xf1: Transform,
         poly2: PolygonShape,
         xf2: Transform,
-        output: MaxSeparation,
+        output: SeparationResult,
     ) {
         val xf = Transform.detransformTransform(Transform(), xf2, xf1)
         val n = Vec2()
@@ -192,7 +192,7 @@ internal object Collide {
     ) {
         manifold.pointCount = 0
         val totalRadius = polyA.radius + polyB.radius
-        val ms = MaxSeparation()
+        val ms = SeparationResult()
         findMaxSeparation(polyA, xfA, polyB, xfB, ms)
         val edgeA = ms.bestIndex
         val separationA = ms.maxSeparation

@@ -1,3 +1,6 @@
+// Portage ligne à ligne du solveur de planck.js 1.5.1 : la structure est gardée pour un résultat identique au bit près.
+@file:Suppress("CyclomaticComplexMethod", "LoopWithTooManyJumpStatements", "UnusedPrivateProperty")
+
 package dev.kevin.kit.physics
 
 import kotlin.math.abs

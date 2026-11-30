@@ -4,8 +4,8 @@ import dev.kevin.kevcascade.domain.atelier.Editor
 import dev.kevin.kevcascade.domain.atelier.KeyboardEdit
 import dev.kevin.kevcascade.domain.atelier.Placements
 import dev.kevin.kevcascade.domain.model.LevelDef
-import dev.kevin.kevcascade.domain.model.PieceKind
 import dev.kevin.kevcascade.domain.model.Phys
+import dev.kevin.kevcascade.domain.model.PieceKind
 import dev.kevin.kevcascade.domain.model.Placement
 import dev.kevin.kevcascade.domain.progress.Progression
 import dev.kevin.kevcascade.domain.sim.ActorKind
@@ -32,6 +32,9 @@ interface PlayRecorder {
     ): Int
 }
 
+/** Vibrations du jeu web (`navigator.vibrate`) : pose 10 ms, explosion 35 ms, lanterne 20-40-30 ms. */
+enum class HapticCue { PLACE, EXPLODE, GOAL }
+
 /** Sons d'interface de l'atelier (mêmes noms que le jeu web). */
 enum class UiCue { TAP, PLACE, ROTATE, REMOVE, ERROR, LAUNCH }
 
@@ -46,10 +49,13 @@ sealed interface PlayCue {
         val events: List<SimEvent>,
     ) : PlayCue
 
-    /** Motif de vibration en millisecondes (vibration, pause, vibration...). */
+    /** Vibration (si le joueur les a gardées). */
     data class Vibrate(
-        val pattern: List<Long>,
+        val haptic: HapticCue,
     ) : PlayCue
+
+    /** Les effets du plateau (particules, traînée...) repartent de zéro : lancer ou arrêt. */
+    data object Reset : PlayCue
 
     /** La pose est refusée : le plateau d'outils tremble. */
     data object Refused : PlayCue
@@ -85,15 +91,11 @@ private const val SLOW_NEAR_GOAL = 0.4
 private const val SLOW_DONE = 0.6
 private const val EASE = 8.0
 private const val MAX_FRAME = 0.1
-private const val MAX_SUBSTEPS = 6
+
 private const val DONE_DELAY = 1.3
 private const val FAIL_DELAY = 1.4
-private const val TOUCH_LIFT = 1.1
 private const val TOUCH_TOL = 0.4
 private const val MOUSE_TOL = 0.2
-private val VIBRATE_PLACE = listOf(10L)
-private val VIBRATE_EXPLODE = listOf(35L)
-private val VIBRATE_GOAL = listOf(20L, 40L, 30L)
 
 /**
  * Une partie, comme `Play` du jeu web, sans le dessin ni les entrées : l'interface lui passe des
@@ -106,7 +108,7 @@ class PlaySession(
     draft: List<Placement>,
     private val recorder: PlayRecorder,
     private val speed: Double = 1.0,
-    private val maxSubsteps: Int = MAX_SUBSTEPS,
+    private val maxSubsteps: Int = DEFAULT_SUBSTEPS,
 ) {
     var mode: PlayMode = PlayMode.EDIT
         private set
@@ -205,8 +207,8 @@ class PlaySession(
         for (e in events) {
             when (e) {
                 is SimEvent.Spark -> changed()
-                is SimEvent.Explode -> cue(PlayCue.Vibrate(VIBRATE_EXPLODE))
-                is SimEvent.Goal -> cue(PlayCue.Vibrate(VIBRATE_GOAL))
+                is SimEvent.Explode -> cue(PlayCue.Vibrate(HapticCue.EXPLODE))
+                is SimEvent.Goal -> cue(PlayCue.Vibrate(HapticCue.GOAL))
                 else -> Unit
             }
         }
@@ -236,6 +238,7 @@ class PlaySession(
         drag = null
         selected = -1
         sim = Simulation(level, placements)
+        cue(PlayCue.Reset)
         sim.launch()
         mode = PlayMode.RUN
         acc = 0.0
@@ -252,6 +255,7 @@ class PlaySession(
         mode = PlayMode.EDIT
         failTimer = 0.0
         doneTimer = 0.0
+        cue(PlayCue.Reset)
         sim = Simulation(level, placements)
         changed()
     }
@@ -351,7 +355,7 @@ class PlaySession(
         placements = r.placements
         selected = d.index ?: (placements.size - 1)
         cue(PlayCue.Ui(UiCue.PLACE))
-        cue(PlayCue.Vibrate(VIBRATE_PLACE))
+        cue(PlayCue.Vibrate(HapticCue.PLACE))
         rebuild()
     }
 
@@ -412,5 +416,13 @@ class PlaySession(
     private fun refuse() {
         cue(PlayCue.Ui(UiCue.ERROR))
         cue(PlayCue.Refused)
+    }
+
+    companion object {
+        /** Pas de simulation au plus par image (le web en fait au plus 6). */
+        const val DEFAULT_SUBSTEPS = 6
+
+        /** Au doigt, la pièce tenue est soulevée de 1,1 m pour rester visible au-dessus du doigt. */
+        const val TOUCH_LIFT = 1.1
     }
 }

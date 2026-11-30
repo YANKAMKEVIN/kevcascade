@@ -21,8 +21,8 @@ private const val LATERAL_WEIGHT = 2
  * avec les mêmes règles que la pose au doigt.
  */
 object KeyboardEdit {
-    /** Angle de départ d'une pièce sortie du plateau d'outils. */
-    @Suppress("UnusedParameter")
+    /** Angle de départ d'une pièce sortie du plateau d'outils (même signature que `defaultAngle(kind)` du web). */
+    @Suppress("UnusedParameter", "FunctionOnlyReturningConstant")
     fun defaultAngle(kind: PieceKind): Double = 0.0
 
     private fun cells(

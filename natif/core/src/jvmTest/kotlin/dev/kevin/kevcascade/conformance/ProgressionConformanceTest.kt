@@ -1,9 +1,9 @@
 package dev.kevin.kevcascade.conformance
 
+import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.model.LevelRecord
 import dev.kevin.kevcascade.domain.model.SaveData
 import dev.kevin.kevcascade.domain.model.WorldId
-import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.progress.Progression
 import dev.kevin.kevcascade.domain.progress.StarCount
 import kotlinx.serialization.json.JsonElement

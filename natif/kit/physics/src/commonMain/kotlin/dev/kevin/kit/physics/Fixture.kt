@@ -64,5 +64,6 @@ class Fixture internal constructor(
     }
 
     /** Filtrage par défaut de planck.js (catégorie 1, masque 0xffff, groupe 0) : tout entre en collision. */
+    @Suppress("UnusedParameter", "FunctionOnlyReturningConstant")
     internal fun shouldCollide(that: Fixture): Boolean = true
 }

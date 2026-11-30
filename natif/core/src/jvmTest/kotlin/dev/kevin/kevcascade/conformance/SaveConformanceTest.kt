@@ -6,16 +6,12 @@ import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.model.LevelRecord
 import dev.kevin.kevcascade.domain.model.SaveData
 import dev.kevin.kit.save.KeyValueStore
-import kotlinx.serialization.json.JsonElement
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 /** La sauvegarde native lit les sauvegardes web et écrit exactement les mêmes chaînes. */
 class SaveConformanceTest {
     private val spec = Fixtures.load("sauvegarde")
-
-    /** Payload attendu : le JSON de la fixture réécrit tel que le web l'écrirait. */
-    private fun expectedText(el: JsonElement): String = SaveCodec.payload(SaveCodec.normalize(el))
 
     @Test
     fun `cles et sauvegarde par defaut`() {
