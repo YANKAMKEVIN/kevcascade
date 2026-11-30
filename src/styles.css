@@ -12,6 +12,8 @@
   --font-ui: 'Nunito', system-ui, sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -118,6 +120,7 @@ button:focus-visible, .piece:focus-visible, input:focus-visible { outline: 3px s
 .modal-back { position: fixed; inset: 0; background: rgba(6, 8, 20, 0.62); display: grid; place-items: center; padding: 20px; animation: fade 0.25s; backdrop-filter: blur(3px); }
 @keyframes fade { from { opacity: 0; } }
 .modal { width: min(380px, 100%); padding: 26px 22px 22px; border-radius: 26px; text-align: center; position: relative;
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain;
   background: linear-gradient(180deg, #f8edd5, #ead3a6); color: var(--ink); box-shadow: 0 0 0 3px var(--brass), 0 24px 60px rgba(0,0,0,0.55); animation: rise 0.35s cubic-bezier(.2,1.4,.4,1); }
 @keyframes rise { from { transform: translateY(30px) scale(0.92); opacity: 0; } }
 .modal h2 { margin: 0 0 6px; font-family: var(--font-title); font-size: 30px; }
@@ -146,4 +149,30 @@ button:focus-visible, .piece:focus-visible, input:focus-visible { outline: 3px s
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+
+/* ---------- Téléphone couché : interface sur les côtés du plateau ----------
+   Même requête que SIDE_LAYOUT_QUERY (src/game/layout.ts). Largeurs fixes : le plateau ne bouge pas
+   quand les boutons de la pièce choisie apparaissent. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .hud-top { right: auto; width: calc(184px + var(--safe-left)); flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    padding: calc(10px + var(--safe-top)) 8px 0 calc(12px + var(--safe-left)); }
+  .level-title { order: 3; flex-basis: 100%; text-align: left; }
+  .level-title b { font-size: 17px; white-space: normal; }
+  .tray { left: auto; top: 0; width: calc(176px + var(--safe-right)); flex-direction: column; justify-content: center; gap: 10px;
+    padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right)) calc(8px + var(--safe-bottom)) 8px;
+    background: linear-gradient(270deg, rgba(20,16,34,0.88) 70%, rgba(20,16,34,0)); }
+  .pieces { flex-wrap: wrap; justify-content: center; }
+  .piece { width: 64px; height: 64px; }
+  .hint { left: calc(12px + var(--safe-left)); transform: none; top: auto; bottom: calc(12px + var(--safe-bottom)); width: 168px;
+    padding: 10px 12px; font-size: 14px; animation: fade 0.3s ease-out; }
+  /* Fenêtres plus larges et plus basses : victoire et réglages tiennent dans 320 px de haut. */
+  .modal-back { padding: 10px; }
+  .modal { width: min(520px, 100%); padding: 14px 20px 16px; }
+  .modal h2 { font-size: 24px; margin-bottom: 2px; }
+  .big-stars { margin: 4px 0 0; }
+  .big-stars svg { width: 44px; height: 44px; }
+  .modal .row { margin-top: 10px; }
+  .settings-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .toggle { padding: 8px 10px; gap: 6px; }
 }

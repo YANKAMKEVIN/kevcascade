@@ -4,7 +4,7 @@ import type { Actor, SimEvent } from '../core/sim/actors';
 import type { Simulation } from '../core/sim/simulation';
 import type { LevelDef, Placement, WorldId } from '../core/types';
 import type { Assets } from './assets';
-import { fitCamera, type Camera } from './camera';
+import { fitInsets, type Camera, type Insets } from './camera';
 import * as D from './draw-entities';
 import { Backdrop, paintBackdrop, paintBoard } from './backdrop';
 import { PAL } from './palette';
@@ -61,7 +61,7 @@ export class Renderer {
   /** Plafond de densité de pixels, abaissé automatiquement si l'appareil peine. */
   private dprCap = 2;
   private slowTime = 0;
-  private lastSize: [number, number, number, number] = [1, 1, 0, 0];
+  private lastSize: [number, number, Insets] = [1, 1, { top: 0, right: 0, bottom: 0, left: 0 }];
 
   /** Qualité adaptative : si les images durent trop longtemps, on réduit la résolution interne. */
   monitor(dt: number): void {
@@ -77,8 +77,8 @@ export class Renderer {
     return this.dpr;
   }
 
-  resize(cssW: number, cssH: number, topPad: number, bottomPad: number): void {
-    this.lastSize = [cssW, cssH, topPad, bottomPad];
+  resize(cssW: number, cssH: number, inset: Insets): void {
+    this.lastSize = [cssW, cssH, inset];
     // Sur mobile, on limite la densité de pixels pour garder 60 i/s.
     this.dpr = Math.min(this.dprCap, globalThis.devicePixelRatio || 1);
     this.w = cssW;
@@ -87,8 +87,7 @@ export class Renderer {
     this.canvas.height = Math.round(cssH * this.dpr);
     this.canvas.style.width = `${cssW}px`;
     this.canvas.style.height = `${cssH}px`;
-    const c = fitCamera(cssW, cssH - topPad - bottomPad, 10);
-    this.cam = { scale: c.scale, ox: c.ox, oy: c.oy + topPad };
+    this.cam = fitInsets(cssW, cssH, inset, 10);
   }
 
   resetEffects(): void {
