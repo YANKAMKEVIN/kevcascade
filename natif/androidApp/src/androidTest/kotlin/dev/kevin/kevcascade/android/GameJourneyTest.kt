@@ -74,7 +74,8 @@ class GameJourneyTest {
         val world = Levels.all.filter { it.world == WorldId.ETABLI }
         for ((i, level) in world.withIndex()) {
             rule.pumpUntil("board")
-            rule.pump(3)
+            // Fin de la transition d'entrée (fondu et zoom de 380 ms) : le plateau est à sa place.
+            rule.pump(TRANSITION_FRAMES)
             if (i == 0) capture("03-premier-niveau")
             for (p in level.solution) placeByTouch(level, p)
             if (i == 0) capture("04-pieces-posees")
@@ -185,6 +186,7 @@ class GameJourneyTest {
 
     private companion object {
         const val FRAME_MS = 16L
+        const val TRANSITION_FRAMES = 30
         const val MAX_UI_FRAMES = 600
         const val MAX_RUN_FRAMES = 3000
         const val MAX_TURNS = 26

@@ -89,7 +89,8 @@ class AppJourneyTest {
             onNodeWithTag("play").performClick()
             for ((i, level) in Levels.all.withIndex()) {
                 pumpUntil("board")
-                pump(2)
+                // Fin de la transition d'entrée (fondu et zoom de 380 ms) : le plateau est à sa place.
+                pump(TRANSITION_FRAMES)
                 for (p in level.solution) placeByTouch(level, p)
                 onNodeWithTag("launch").performClick()
                 pumpUntil("result", MAX_RUN_FRAMES)
@@ -190,6 +191,7 @@ class AppJourneyTest {
 
     private companion object {
         const val FRAME_MS = 16L
+        const val TRANSITION_FRAMES = 30
         const val MAX_UI_FRAMES = 300
         const val MAX_RUN_FRAMES = 2400
         const val MAX_TURNS = 26
