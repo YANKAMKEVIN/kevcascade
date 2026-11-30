@@ -10,6 +10,7 @@ import { SaveAlert } from '../ui/save-alert';
 import { mapScreen, settingsModal, titleScreen } from '../ui/screens';
 import type { JeuNatif } from '../native/natif';
 import type { ActionRetour, EtatRetour } from '../native/retour';
+import { boardInsets, SIDE_LAYOUT_QUERY } from './layout';
 import { watchVisibility } from './lifecycle';
 import { Play } from './play';
 
@@ -92,10 +93,10 @@ export class App implements JeuNatif {
   private resize(): void {
     const w = window.innerWidth;
     const hgt = window.innerHeight;
-    const top = (this.ui.querySelector('.hud-top') as HTMLElement | null)?.getBoundingClientRect().bottom ?? 0;
-    const tray = (this.ui.querySelector('.tray') as HTMLElement | null)?.getBoundingClientRect();
-    const bottom = tray ? hgt - tray.top : 0;
-    this.renderer.resize(w, hgt, top + 4, Math.max(0, bottom - 6));
+    const top = this.ui.querySelector('.hud-top')?.getBoundingClientRect() ?? null;
+    const tray = this.ui.querySelector('.tray')?.getBoundingClientRect() ?? null;
+    const side = window.matchMedia(SIDE_LAYOUT_QUERY).matches;
+    this.renderer.resize(w, hgt, boardInsets(w, hgt, side, top, tray));
   }
 
   private setScreen(el: HTMLElement | null): void {
