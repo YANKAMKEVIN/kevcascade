@@ -128,18 +128,20 @@ internal suspend fun AwaitPointerEventScope.followPointer(
         while (true) {
             val event = awaitPointerEvent()
             val change = event.changes.firstOrNull { it.id == id } ?: continue
+            // Le lever peut porter le dernier déplacement (évènements regroupés) : il compte avant la pose.
+            if (change.pressed || change.position != change.previousPosition) {
+                val p = toBoard(change.position)
+                if (p != null) {
+                    val cam = geometry.camera
+                    val far = (change.position - start).getDistance() >= threshold
+                    vm.pointerMove(cam.toWorldX(p.x), cam.toWorldY(p.y), far)
+                }
+            }
+            change.consume()
             if (!change.pressed) {
-                change.consume()
                 vm.pointerUp()
                 return
             }
-            val p = toBoard(change.position)
-            if (p != null) {
-                val cam = geometry.camera
-                val far = (change.position - start).getDistance() >= threshold
-                vm.pointerMove(cam.toWorldX(p.x), cam.toWorldY(p.y), far)
-            }
-            change.consume()
         }
     } catch (e: CancellationException) {
         vm.pointerCancel()
