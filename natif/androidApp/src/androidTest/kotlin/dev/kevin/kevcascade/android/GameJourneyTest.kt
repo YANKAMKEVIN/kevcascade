@@ -125,6 +125,8 @@ class GameJourneyTest {
             moveTo(center + (target - center) * 0.5f)
             moveTo(target - Offset(0f, cam.scale * 0.3f))
             moveTo(target)
+            // Un dernier pas infime (moins d'une case) : le doigt s'immobilise sur la cible avant de se lever.
+            moveTo(target + Offset(0f, 0.5f))
             up()
         }
         rule.pump(2)
