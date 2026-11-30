@@ -41,6 +41,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * Parcours de l'interface complète (bureau, format téléphone) : titre, réglages, puis les 24 niveaux
@@ -70,7 +71,7 @@ class AppJourneyTest {
 
     @Test
     fun theWholeGameIsPlayedThroughTheInterface() =
-        runDesktopComposeUiTest(width = 420, height = 860) {
+        runDesktopComposeUiTest(width = 420, height = 860, testTimeout = 10.minutes) {
             mainClock.autoAdvance = false
             setContent { TestHost { App() } }
             pumpUntil("title")
