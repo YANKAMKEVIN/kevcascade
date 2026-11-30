@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.kevin.kevcascade.presentation.level.LevelResult
@@ -42,6 +41,7 @@ import dev.kevin.kevcascade.ui.theme.Kev
 import dev.kevin.kevcascade.ui.theme.KevTheme
 import dev.kevin.kevcascade.ui.theme.Pal
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 
 /** Rebond des étoiles (`@keyframes star`, cubic-bezier(.2, 1.6, .4, 1)). */
 private val STAR_EASING = CubicBezierEasing(0.2f, 1.6f, 0.4f, 1f)
