@@ -150,10 +150,11 @@ class AppJourneyTest {
                 .orEmpty()
         assertEquals(before + 1, placed.size, "pièce ${p.kind} non posée en (${p.x}, ${p.y}) au niveau ${level.id}")
         val tag = if (p.angle <= 180) "rot-right" else "rot-left"
-        repeat(MAX_TURNS) {
+        val where = "niveau ${level.id}, pièce posée ${placed[before]}, plateau $board, caméra $cam, cible $target"
+        repeat(MAX_TURNS) { turn ->
             val cur = repo.progress.value.drafts[level.id]!![before]
-            assertEquals(p.x, cur.x, 1e-9, "x au niveau ${level.id}")
-            assertEquals(p.y, cur.y, 1e-9, "y au niveau ${level.id}")
+            assertEquals(p.x, cur.x, 1e-9, "x après $turn tours ($where)")
+            assertEquals(p.y, cur.y, 1e-9, "y après $turn tours ($where)")
             if (cur.angle == p.angle) return
             onNodeWithTag(tag).performClick()
             pump(1)
