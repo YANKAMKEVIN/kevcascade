@@ -193,6 +193,10 @@ fun TopBar(
     }
 }
 
+private val TOOL_SIZE = 48.dp
+private val TOOL_GAP = 6.dp
+private val TOOLS_WIDTH = TOOL_SIZE * 3 + TOOL_GAP * 2
+
 /** Ce que le plateau d'outils fait faire au niveau. */
 class TrayActions(
     val launch: () -> Unit,
@@ -233,10 +237,45 @@ fun Tray(
             )
         }
     }
-    val content: @Composable () -> Unit = {
-        PiecesRow(state.tray, actions, side)
+    val moved = modifier.graphicsLayer { translationX = shake.value * density }
+    if (side) {
+        Column(
+            moved,
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PiecesRow(state.tray, actions, side)
+            ToolSlot(state, actions)
+            LaunchButton(state, actions)
+        }
+    } else {
+        // Téléphone debout : les pièces, puis outils et Lancer. Deux lignes pour tenir sur 360 dp avec trois
+        // sortes de pièces, et une hauteur fixe pour que le plateau ne change jamais de taille.
+        Column(
+            moved,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PiecesRow(state.tray, actions, side)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                ToolSlot(state, actions)
+                LaunchButton(state, actions)
+            }
+        }
+    }
+}
+
+/** Outils de la pièce choisie, ou « Tout retirer », dans une place de taille fixe. */
+@Composable
+private fun ToolSlot(
+    state: LevelUiState,
+    actions: TrayActions,
+) {
+    // Place fixe pour les outils (ou « Tout retirer ») : le plateau d'outils ne bouge pas quand la
+    // sélection change, même pendant qu'un doigt glisse une pièce vers le plateau.
+    Box(Modifier.size(TOOLS_WIDTH, TOOL_SIZE), contentAlignment = Alignment.Center) {
         if (state.showTools) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(TOOL_GAP)) {
                 KevIconButton(
                     KevIcons.RotateLeft,
                     stringResource(Res.string.level_rotate_left),
@@ -251,36 +290,27 @@ fun Tray(
                 )
                 KevIconButton(KevIcons.Trash, stringResource(Res.string.level_remove), actions.remove, Modifier.testTag("remove"))
             }
-        }
-        if (state.showClear) KevIconButton(KevIcons.Reset, stringResource(Res.string.level_clear), actions.clear, Modifier.testTag("clear"))
-        val edit = state.mode == PlayMode.EDIT
-        KevButton(
-            stringResource(if (edit) Res.string.level_launch else Res.string.level_stop),
-            actions.launch,
-            Modifier.testTag("launch"),
-            style = if (edit) ButtonStyle.GO else ButtonStyle.STOP,
-            enabled = state.launchEnabled,
-            large = true,
-        )
-    }
-    val moved = modifier.graphicsLayer { translationX = shake.value * density }
-    if (side) {
-        Column(
-            moved,
-            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            content()
-        }
-    } else {
-        Row(
-            moved,
-            horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            content()
+        } else if (state.showClear) {
+            KevIconButton(KevIcons.Reset, stringResource(Res.string.level_clear), actions.clear, Modifier.testTag("clear"))
         }
     }
+}
+
+/** Le grand bouton Lancer / Arrêter. */
+@Composable
+private fun LaunchButton(
+    state: LevelUiState,
+    actions: TrayActions,
+) {
+    val edit = state.mode == PlayMode.EDIT
+    KevButton(
+        stringResource(if (edit) Res.string.level_launch else Res.string.level_stop),
+        actions.launch,
+        Modifier.testTag("launch"),
+        style = if (edit) ButtonStyle.GO else ButtonStyle.STOP,
+        enabled = state.launchEnabled,
+        large = true,
+    )
 }
 
 @Composable
