@@ -5,9 +5,7 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -56,7 +54,8 @@ fun ModalCard(
             .fillMaxSize()
             .graphicsLayer { alpha = rise.value.coerceIn(0f, 1f) }
             .background(Color(0x9E060814))
-            .clickable(remember { MutableInteractionSource() }, indication = null) { onDismiss?.invoke() }
+            // Toucher le voile ferme la fenêtre ; le contenu reste lisible élément par élément (pas de fusion).
+            .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } }
             .padding(if (compact) 10.dp else 20.dp),
         contentAlignment = Alignment.Center,
     ) {
