@@ -24,7 +24,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npx vite preview --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
-    reuseExistingServer: !process.env.CI,
+    // Machine partagée : ne jamais réutiliser un serveur déjà lancé sur ce port (ce pourrait être un autre jeu).
+    reuseExistingServer: false,
     timeout: 120_000,
   },
 });
