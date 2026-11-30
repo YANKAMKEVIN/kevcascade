@@ -47,7 +47,10 @@ async function glisserPiece(page, kind, x, y) {
   const a = await screenPoint(page, r.x, r.y);
   const b = await screenPoint(page, cible.x, cible.y);
   console.log(`      glisser ${kind} de ${a.x},${a.y} à ${b.x},${b.y} px`);
-  await sh(`input swipe ${a.x} ${a.y} ${b.x} ${b.y} 1200`);
+  // Pas à pas jusqu'au point exact (un « input swipe » relâche avant la fin de son dernier pas :
+  // la pièce tombait un quart de case à côté), puis un temps d'arrêt avant de lever le doigt.
+  const pas = Array.from({ length: 12 }, (_, i) => `input motionevent MOVE ${Math.round(a.x + ((b.x - a.x) * (i + 1)) / 12)} ${Math.round(a.y + ((b.y - a.y) * (i + 1)) / 12)}`);
+  await sh([`input motionevent DOWN ${a.x} ${a.y}`, ...pas, `input motionevent MOVE ${b.x} ${b.y}`, 'sleep 0.3', `input motionevent UP ${b.x} ${b.y}`].join('; '));
 }
 
 // Journal d'Android en continu dans un fichier : il reste lisible même si l'émulateur s'arrête net.
