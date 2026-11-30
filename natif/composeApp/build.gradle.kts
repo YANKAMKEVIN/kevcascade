@@ -92,3 +92,8 @@ compose.desktop {
         mainClass = "dev.kevin.kevcascade.MainKt"
     }
 }
+
+// Le parcours d'interface joue les 24 niveaux : bien plus que la minute par défaut de runTest.
+tasks.withType<Test>().configureEach {
+    systemProperty("kotlinx.coroutines.test.default_timeout", "10m")
+}
