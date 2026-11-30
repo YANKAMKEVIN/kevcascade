@@ -2,6 +2,7 @@
 import type { LevelDef, PieceKind } from '../core/types';
 import { PIECE_KINDS } from '../core/types';
 import { WORLDS } from '../core/levels';
+import { KEY_HELP } from '../game/keys';
 import { h, iconButton, STAR_SVG } from './dom';
 
 export interface HudActions {
@@ -11,6 +12,8 @@ export interface HudActions {
   remove(): void;
   clear(): void;
   startDrag(kind: PieceKind, e: PointerEvent): void;
+  /** Pose au clavier (Entrée ou Espace sur la pièce du plateau d'outils). */
+  placeKind(kind: PieceKind): void;
 }
 
 export interface HudView {
@@ -71,11 +74,24 @@ export class Hud {
       const count = h('span', { class: 'count' });
       const el = h(
         'div',
-        { class: 'piece', role: 'button', 'aria-label': PIECE_LABEL[k], title: `${PIECE_LABEL[k]} — glisse-la sur le plateau`, 'data-testid': `piece-${k}` },
+        {
+          class: 'piece',
+          role: 'button',
+          tabindex: 0,
+          'aria-label': PIECE_LABEL[k],
+          'aria-keyshortcuts': 'Enter Space',
+          title: `${PIECE_LABEL[k]} — glisse-la sur le plateau. Clavier : ${KEY_HELP}`,
+          'data-testid': `piece-${k}`,
+        },
         pieceIcon(k),
         count,
       );
       el.addEventListener('pointerdown', (e) => act.startDrag(k, e));
+      el.addEventListener('keydown', (e) => {
+        if ((e.key !== 'Enter' && e.key !== ' ') || e.repeat) return;
+        e.preventDefault();
+        act.placeKind(k);
+      });
       pieces.append(el);
       this.pieceEls.set(k, { el, count });
     }
@@ -101,7 +117,10 @@ export class Hud {
   update(v: HudView): void {
     for (const [k, { el, count }] of this.pieceEls) {
       count.textContent = String(v.stock[k]);
-      el.classList.toggle('empty', v.stock[k] <= 0 || v.mode !== 'edit');
+      const off = v.stock[k] <= 0 || v.mode !== 'edit';
+      el.classList.toggle('empty', off);
+      el.setAttribute('aria-label', `${PIECE_LABEL[k]} : ${v.stock[k]} en réserve`);
+      el.setAttribute('aria-disabled', String(off));
     }
     this.tools.hidden = !(v.selected && v.mode === 'edit');
     this.clearBtn.hidden = v.selected || !v.hasPieces || v.mode !== 'edit';
@@ -147,7 +166,7 @@ export class Hud {
       { class: 'modal-back' },
       h(
         'div',
-        { class: 'modal', role: 'dialog', 'aria-label': 'Niveau réussi', 'data-testid': 'result' },
+        { class: 'modal', role: 'dialog', 'aria-modal': 'true', tabindex: -1, 'aria-label': 'Niveau réussi', 'data-testid': 'result' },
         h('h2', {}, titles[stars] ?? 'Bravo !'),
         starsEl,
         h('p', { class: 'small' }, total > 0 ? `Étincelles : ${sparks} / ${total}` : 'Niveau réussi'),
@@ -161,6 +180,9 @@ export class Hud {
       ),
     );
     this.root.append(this.modal);
+    // Le focus entre dans la fenêtre (lue par les lecteurs d'écran) sans viser un bouton : un
+    // Espace ou une Entrée réflexe ne doit rien déclencher. Tab mène à Rejouer, Suivant, Carte.
+    (this.modal.querySelector('[role=dialog]') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
   closeModal(): void {

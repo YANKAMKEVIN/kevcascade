@@ -2,6 +2,7 @@
 import type { Sfx } from '../audio/sfx';
 import { DEFAULT_ANGLE, hitPiece, placeAt, removePiece, rotatePiece, snapInZones, snapped } from '../core/editor';
 import { PHYS } from '../core/geometry';
+import { freeSpot, nudgePiece } from '../core/keyboard-edit';
 import { checkSpot, stockLeft } from '../core/placement';
 import { mergeRecord, starsFor } from '../core/progress';
 import type { SaveStore } from '../core/save/save';
@@ -11,29 +12,10 @@ import type { LevelDef, Placement, PieceKind } from '../core/types';
 import { toScreen, toWorld } from '../render/camera';
 import type { Renderer } from '../render/renderer';
 import { Hud } from '../ui/hud';
+import { isControl, type Drag } from './drag';
+import { keyAction } from './keys';
 
 export type Mode = 'edit' | 'run' | 'done';
-
-/** Élément interactif qui gère lui-même Entrée/Espace (bouton, case à cocher...). */
-function isControl(t: EventTarget | null): boolean {
-  return typeof HTMLElement !== 'undefined' && t instanceof HTMLElement && !!t.closest('button, input, select, textarea, [role=button]');
-}
-
-interface Drag {
-  kind: PieceKind;
-  index: number | null;
-  pointerId: number;
-  lift: number;
-  /** Décalage entre le doigt et le centre de la pièce saisie : elle ne « saute » pas sous le doigt. */
-  grabX: number;
-  grabY: number;
-  angle: number;
-  ghost: Placement | null;
-  valid: boolean;
-  moved: boolean;
-  startX: number;
-  startY: number;
-}
 
 export interface PlayCallbacks {
   onExit(): void;
@@ -73,6 +55,7 @@ export class Play {
       remove: () => this.removeSelected(),
       clear: () => this.clearAll(),
       startDrag: (kind, e) => this.beginTrayDrag(kind, e),
+      placeKind: (kind) => this.placeFromTray(kind),
     });
     this.hud.update(this.view());
     const on = <K extends keyof WindowEventMap>(t: K, fn: (e: WindowEventMap[K]) => void, target: Window | HTMLElement = window): void => {
@@ -202,6 +185,8 @@ export class Play {
 
   launch(): void {
     if (this.mode !== 'edit') return;
+    // Une pièce encore tenue (Espace pendant un glisser) ne doit pas être posée pendant la réaction.
+    this.drag = null;
     this.selected = -1;
     this.sim = new Simulation(this.level, this.placements);
     this.renderer.resetEffects();
@@ -311,13 +296,9 @@ export class Play {
     const d = this.drag;
     if (!d || e.pointerId !== d.pointerId) return;
     this.drag = null;
-    if (!d.moved || !d.ghost) return;
+    if (!d.moved || !d.ghost || this.mode !== 'edit') return;
     const r = placeAt(this.level, this.placements, d.index, d.ghost);
-    if (r.error) {
-      this.sfx.ui('error');
-      this.hud.flashTray();
-      return;
-    }
+    if (r.error) return this.refuse();
     this.placements = r.placements;
     this.selected = d.index ?? this.placements.length - 1;
     this.sfx.ui('place');
@@ -332,17 +313,59 @@ export class Play {
   }
 
   private onKey(e: KeyboardEvent): void {
-    if (e.key === ' ' || e.key === 'Enter') {
-      // Pendant la victoire (fenêtre de résultat) ou sur un bouton qui a le focus, la touche
-      // doit activer ce bouton, pas relancer/arrêter la partie derrière la fenêtre.
-      if (e.repeat || this.mode === 'done' || isControl(e.target)) return;
+    // Pendant la victoire (fenêtre de résultat), seules les touches de la fenêtre comptent.
+    const a = keyAction(e, this.mode === 'done' || isControl(e.target));
+    if (!a) return;
+    if (a.type === 'toggleRun') {
       e.preventDefault();
       this.toggleRun();
-    } else if (e.key === 'r' || e.key === 'e') this.rotateSelected(1);
-    else if (e.key === 'q') this.rotateSelected(-1);
-    else if (e.key === 'Delete' || e.key === 'Backspace') this.removeSelected();
-    else if (e.key === 'Escape') this.cb.onExit();
+    } else if (a.type === 'rotate') this.rotateSelected(a.dir);
+    else if (a.type === 'remove') this.removeSelected();
+    else if (a.type === 'exit') this.cb.onExit();
+    else if (a.type === 'cycle') this.cycleSelected(a.dir);
+    else if (this.mode === 'edit' && this.selected >= 0) {
+      e.preventDefault();
+      this.nudgeSelected(a.dx, a.dy);
+    }
   }
+
+  // ---------- Atelier au clavier ----------
+  /** Pose une pièce du plateau d'outils sur la première case libre (Entrée sur la pièce). */
+  placeFromTray(kind: PieceKind): void {
+    if (this.mode !== 'edit' || this.drag) return;
+    this.sfx.unlock();
+    const spot = freeSpot(this.level, this.placements, kind);
+    const r = spot ? placeAt(this.level, this.placements, null, spot) : null;
+    if (!r || r.error) return this.refuse();
+    this.placements = r.placements;
+    this.selected = this.placements.length - 1;
+    this.sfx.ui('place');
+    this.hud.hideHint();
+    this.rebuild();
+  }
+
+  nudgeSelected(dx: number, dy: number): void {
+    if (this.mode !== 'edit' || this.selected < 0 || this.drag) return;
+    const r = nudgePiece(this.level, this.placements, this.selected, dx, dy);
+    if (r.error) return this.refuse();
+    this.placements = r.placements;
+    this.sfx.ui('tap');
+    this.rebuild();
+  }
+
+  /** Sélectionne la pièce posée suivante (ou précédente) pour la tourner ou la déplacer. */
+  cycleSelected(dir: 1 | -1): void {
+    const n = this.placements.length;
+    if (this.mode !== 'edit' || n === 0 || this.drag) return;
+    this.selected = this.selected < 0 ? (dir > 0 ? 0 : n - 1) : (this.selected + dir + n) % n;
+    this.sfx.ui('tap');
+    this.hud.update(this.view());
+  }
+
+  private readonly refuse = (): void => {
+    this.sfx.ui('error');
+    this.hud.flashTray();
+  };
 
   private vibrate(p: number | number[]): void {
     if (this.save.get().settings.haptics && typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate?.(p);
