@@ -43,7 +43,9 @@ async function retourVers(page, libelle, fn, arg = null) {
 /** Glisse au doigt une pièce du plateau d'outils jusqu'au point (x, y) du monde. */
 async function glisserPiece(page, kind, x, y, essai = 1) {
   const r = await page.evaluate((k) => { const b = document.querySelector(`[data-testid="piece-${k}"]`).getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }, kind);
-  const cible = await page.evaluate(([tx, ty]) => window.__kevcascade.screenOf(tx, ty), [x, y]);
+  // Au doigt, la pièce tenue flotte 1,1 unité au-dessus du doigt (src/game/play.ts, « lift ») :
+  // on lâche donc juste en dessous du point visé.
+  const cible = await page.evaluate(([tx, ty]) => window.__kevcascade.screenOf(tx, ty), [x, y + 1.1]);
   const a = await screenPoint(page, r.x, r.y);
   const b = await screenPoint(page, cible.x, cible.y);
   console.log(`      glisser ${kind} de ${a.x},${a.y} à ${b.x},${b.y} px`);
