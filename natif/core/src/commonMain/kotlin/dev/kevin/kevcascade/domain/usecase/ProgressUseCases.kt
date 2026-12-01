@@ -1,9 +1,14 @@
 package dev.kevin.kevcascade.domain.usecase
 
+import dev.kevin.kevcascade.domain.model.MetaData
 import dev.kevin.kevcascade.domain.model.Placement
+import dev.kevin.kevcascade.domain.model.Postcard
 import dev.kevin.kevcascade.domain.model.SaveData
 import dev.kevin.kevcascade.domain.model.Settings
+import dev.kevin.kevcascade.domain.progress.Postcards
 import dev.kevin.kevcascade.domain.progress.Progression
+import dev.kevin.kevcascade.domain.progress.Streaks
+import dev.kevin.kevcascade.domain.repository.MetaRepository
 import dev.kevin.kevcascade.domain.repository.ProgressRepository
 import kotlinx.coroutines.flow.StateFlow
 
@@ -64,6 +69,37 @@ class UpdateSettingsUseCase(
 
 class ResetProgressUseCase(
     private val repo: ProgressRepository,
+    private val meta: MetaRepository? = null,
 ) {
-    operator fun invoke() = repo.reset()
+    /** Efface la progression, l'album et la série. */
+    operator fun invoke() {
+        repo.reset()
+        meta?.reset()
+    }
+}
+
+class ObserveMetaUseCase(
+    private val meta: MetaRepository,
+) {
+    operator fun invoke(): StateFlow<MetaData> = meta.meta
+}
+
+/** Range la carte postale d'une réussite dans l'album (la plus belle de chaque niveau est gardée). */
+class RecordPostcardUseCase(
+    private val meta: MetaRepository,
+) {
+    operator fun invoke(
+        levelId: String,
+        card: Postcard,
+    ) = meta.update { it.copy(postcards = it.postcards + (levelId to Postcards.best(it.postcards[levelId], card))) }
+}
+
+/** Compte le jour [today] dans la série quotidienne ; renvoie la longueur de la série. */
+class TouchStreakUseCase(
+    private val meta: MetaRepository,
+) {
+    operator fun invoke(today: Long): Int {
+        meta.update { it.copy(streak = Streaks.touch(it.streak, today)) }
+        return meta.meta.value.streak.count
+    }
 }

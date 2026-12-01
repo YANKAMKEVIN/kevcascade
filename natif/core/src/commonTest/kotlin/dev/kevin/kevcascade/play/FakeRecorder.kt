@@ -2,12 +2,13 @@ package dev.kevin.kevcascade.play
 
 import dev.kevin.kevcascade.domain.model.Placement
 import dev.kevin.kevcascade.domain.play.PlayRecorder
+import dev.kevin.kevcascade.domain.play.Win
 import dev.kevin.kevcascade.domain.progress.Progression
 
 class FakeRecorder : PlayRecorder {
     val drafts = ArrayList<List<Placement>>()
     var launches = 0
-    val wins = ArrayList<Triple<Int, Int, Int>>()
+    val wins = ArrayList<Win>()
 
     override fun saveDraft(placements: List<Placement>) {
         drafts.add(placements)
@@ -17,12 +18,8 @@ class FakeRecorder : PlayRecorder {
         launches++
     }
 
-    override fun recordWin(
-        sparks: Int,
-        totalSparks: Int,
-        pieces: Int,
-    ): Int {
-        wins.add(Triple(sparks, totalSparks, pieces))
-        return Progression.starsFor(true, sparks, totalSparks)
+    override fun recordWin(win: Win): Int {
+        wins.add(win)
+        return Progression.starsFor(true, win.sparks, win.totalSparks)
     }
 }

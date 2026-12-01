@@ -25,11 +25,18 @@ interface PlayRecorder {
     fun recordLaunch()
 
     /** Enregistre la réussite ; renvoie le nombre d'étoiles. */
-    fun recordWin(
-        sparks: Int,
-        totalSparks: Int,
-        pieces: Int,
-    ): Int
+    fun recordWin(win: Win): Int
+}
+
+/** Une réussite : ce que la partie a accompli et avec quelles pièces (la « carte postale » du niveau). */
+data class Win(
+    val sparks: Int,
+    val totalSparks: Int,
+    /** Maillons de la réaction en chaîne. */
+    val chain: Int,
+    val placements: List<Placement>,
+) {
+    val pieces: Int get() = placements.size
 }
 
 /** Vibrations du jeu web (`navigator.vibrate`) : pose 10 ms, explosion 35 ms, lanterne 20-40-30 ms. */
@@ -60,13 +67,26 @@ sealed interface PlayCue {
     /** La pose est refusée : le plateau d'outils tremble. */
     data object Refused : PlayCue
 
-    /** Lumi s'est arrêtée sans atteindre la lanterne. */
-    data object Failed : PlayCue
+    /** La tentative a échoué, et pourquoi. */
+    data class Failed(
+        val reason: FailReason,
+    ) : PlayCue
+
+    /** Un maillon de plus dans la réaction : le compteur monte, un « +1 » part de ([x], [y]). */
+    data class Link(
+        val count: Int,
+        val x: Double,
+        val y: Double,
+    ) : PlayCue
 
     data class Result(
         val stars: Int,
         val sparks: Int,
         val total: Int,
+        val chain: Int,
+        val pieces: Int,
+        /** Nombre de lancers qu'il a fallu dans cette partie. */
+        val attempts: Int,
     ) : PlayCue
 }
 
@@ -93,7 +113,12 @@ private const val EASE = 8.0
 private const val MAX_FRAME = 0.1
 
 private const val DONE_DELAY = 1.3
-private const val FAIL_DELAY = 1.4
+
+/** Après un échec, l'atelier revient en moins d'une seconde : on relance d'un seul toucher. */
+private const val FAIL_DELAY = 0.6
+private const val GUIDE_MAGNET = 1.3
+private const val TRACE_POINTS = 1024
+private const val TRACE_SAMPLE = 2
 private const val TOUCH_TOL = 0.4
 private const val MOUSE_TOL = 0.2
 
@@ -109,6 +134,8 @@ class PlaySession(
     private val recorder: PlayRecorder,
     private val speed: Double = 1.0,
     private val maxSubsteps: Int = DEFAULT_SUBSTEPS,
+    /** Tutoriel guidé : la silhouette de la solution est montrée et la pièce s'y aimante. */
+    guided: Boolean = false,
 ) {
     var mode: PlayMode = PlayMode.EDIT
         private set
@@ -129,6 +156,41 @@ class PlaySession(
     var revision: Long = 0
         private set
 
+    /** Trajectoire fantôme de Lumi avec les pièces posées (ou avec la pièce tenue, pendant un glisser). */
+    var preview: TrajectoryPreview = Trajectory.preview(level, placements)
+        private set
+
+    /** Maillons de la réaction en cours (ou de la dernière). */
+    var chain: Int = 0
+        private set
+
+    /** Pourquoi la dernière tentative a échoué ; nul dès le lancer suivant. */
+    var lastFail: FailReason? = null
+        private set
+
+    /** Chemin de Lumi lors de la dernière tentative ratée, pour corriger le tir. */
+    var lastTrace: BallPath = BallPath.EMPTY
+        private set
+
+    /** Nombre de lancers depuis l'ouverture du niveau. */
+    var attempts: Int = 0
+        private set
+
+    /** Pose que le tutoriel guidé montre (la solution du niveau), ou nul. */
+    val guideTarget: Placement? = if (guided) level.solution.singleOrNull() else null
+    private var guideOver = false
+
+    val guideStep: GuideStep
+        get() =
+            when {
+                guideTarget == null || guideOver || mode != PlayMode.EDIT -> GuideStep.NONE
+                guideTarget in placements -> GuideStep.LAUNCH
+                else -> GuideStep.DRAG
+            }
+
+    private val trace = PathRecorder(TRACE_POINTS)
+    private var traceTick = 0
+    private var previewFor: Placement? = null
     private var acc = 0.0
     private var timeScale = 1.0
     private var doneTimer = 0.0
@@ -158,8 +220,14 @@ class PlaySession(
 
     private fun rebuild() {
         sim = Simulation(level, placements)
+        refreshPreview()
         recorder.saveDraft(placements)
         changed()
+    }
+
+    private fun refreshPreview() {
+        preview = Trajectory.preview(level, placements)
+        previewFor = null
     }
 
     // ---------- Boucle ----------
@@ -171,7 +239,8 @@ class PlaySession(
             doneTimer -= dt * speed
             if (doneTimer <= 0 && doneTimer > -1) {
                 doneTimer = -2.0
-                cue(PlayCue.Result(Progression.starsFor(true, sim.sparks, sim.totalSparks), sim.sparks, sim.totalSparks))
+                val stars = Progression.starsFor(true, sim.sparks, sim.totalSparks)
+                cue(PlayCue.Result(stars, sim.sparks, sim.totalSparks, chain, placements.size, attempts))
             }
         }
         if (failTimer > 0) {
@@ -198,13 +267,25 @@ class PlaySession(
             n++
             val events = sim.step()
             if (events.isNotEmpty()) handleEvents(events)
+            recordTrace()
         }
         if (mode == PlayMode.RUN && sim.outcome != Outcome.RUNNING && failTimer <= 0) onOutcome()
+    }
+
+    /** Note où passe Lumi, un pas sur deux, pour montrer le chemin d'une tentative ratée. */
+    private fun recordTrace() {
+        val m = sim.mainBall() ?: return
+        if (mode == PlayMode.RUN && !m.gone && traceTick++ % TRACE_SAMPLE == 0) trace.add(m.x, m.y)
     }
 
     private fun handleEvents(events: List<SimEvent>) {
         cue(PlayCue.Sim(events))
         for (e in events) {
+            Chain.linkAt(e)?.let { at ->
+                chain++
+                cue(PlayCue.Link(chain, at.x, at.y))
+                changed()
+            }
             when (e) {
                 is SimEvent.Spark -> changed()
                 is SimEvent.Explode -> cue(PlayCue.Vibrate(HapticCue.EXPLODE))
@@ -218,9 +299,20 @@ class PlaySession(
         if (sim.outcome == Outcome.WON) {
             mode = PlayMode.DONE
             doneTimer = DONE_DELAY
-            recorder.recordWin(sim.sparks, sim.totalSparks, placements.size)
+            guideOver = true
+            lastTrace = BallPath.EMPTY
+            recorder.recordWin(Win(sim.sparks, sim.totalSparks, chain, placements))
         } else {
-            cue(PlayCue.Failed)
+            val ball = sim.mainBall()
+            val reason =
+                when {
+                    sim.time >= Phys.TIME_LIMIT -> FailReason.TIMEOUT
+                    ball == null || ball.gone -> FailReason.FELL
+                    else -> FailReason.STOPPED
+                }
+            lastFail = reason
+            lastTrace = trace.build()
+            cue(PlayCue.Failed(reason))
             failTimer = FAIL_DELAY
         }
         changed()
@@ -241,6 +333,12 @@ class PlaySession(
         cue(PlayCue.Reset)
         sim.launch()
         mode = PlayMode.RUN
+        chain = 0
+        attempts++
+        lastFail = null
+        lastTrace = BallPath.EMPTY
+        trace.clear()
+        traceTick = 0
         acc = 0.0
         timeScale = 1.0
         failTimer = 0.0
@@ -257,6 +355,7 @@ class PlaySession(
         doneTimer = 0.0
         cue(PlayCue.Reset)
         sim = Simulation(level, placements)
+        refreshPreview()
         changed()
     }
 
@@ -347,6 +446,7 @@ class PlaySession(
     fun pointerUp() {
         val d = drag ?: return
         drag = null
+        if (previewFor != null) refreshPreview()
         changed()
         val ghost = d.ghost
         if (!d.moved || ghost == null || mode != PlayMode.EDIT) return
@@ -363,6 +463,7 @@ class PlaySession(
     fun pointerCancel() {
         if (drag == null) return
         drag = null
+        if (previewFor != null) refreshPreview()
         changed()
     }
 
@@ -372,9 +473,18 @@ class PlaySession(
         y: Double,
     ): Drag {
         val c = Editor.snapInZones(level, x + d.grabX, y - d.lift + d.grabY)
-        val cand = Editor.snapped(d.kind, c.x, c.y, d.angle)
+        val snapped = Editor.snapped(d.kind, c.x, c.y, d.angle)
+        val t = guideTarget
+        // Tutoriel guidé : près de la silhouette, la pièce s'y aimante, déjà tournée comme il faut.
+        val cand = if (t != null && t.kind == d.kind && hypot(snapped.x - t.x, snapped.y - t.y) <= GUIDE_MAGNET) t else snapped
         val others = placements.filterIndexed { i, _ -> i != d.index }
-        return d.copy(ghost = cand, valid = Placements.checkSpot(level, cand, others) == null)
+        val valid = Placements.checkSpot(level, cand, others) == null
+        // L'aperçu suit la pièce tenue : la trajectoire se retrace à chaque case traversée.
+        if (valid && cand != previewFor) {
+            preview = Trajectory.preview(level, others + cand)
+            previewFor = cand
+        }
+        return d.copy(ghost = cand, valid = valid)
     }
 
     // ---------- Atelier au clavier ----------

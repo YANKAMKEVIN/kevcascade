@@ -64,7 +64,7 @@ class PlaySessionTest {
             assertEquals(PlayMode.DONE, s.mode)
             assertEquals(1, rec.launches)
             assertEquals(1, rec.wins.size)
-            assertEquals(level.solution.size, rec.wins[0].third)
+            assertEquals(level.solution.size, rec.wins[0].pieces)
         }
     }
 
@@ -81,7 +81,7 @@ class PlaySessionTest {
         while (t < 40 && !(failed && s.mode == PlayMode.EDIT)) {
             s.update(FRAME)
             t += FRAME
-            if (s.drain().any { it == PlayCue.Failed }) failed = true
+            if (s.drain().any { it is PlayCue.Failed }) failed = true
         }
         assertTrue(failed)
         assertEquals(PlayMode.EDIT, s.mode)
