@@ -30,6 +30,12 @@ object SoundBank {
             UiCue.LAUNCH -> "ui_launch_${world.code}"
         }
 
+    /** Note du [count]-ième maillon d'une chaîne : la gamme des dominos, un cran plus haut à chaque maillon. */
+    fun link(
+        count: Int,
+        world: WorldId,
+    ): String = "domino_${world.code}_${(count - 1).coerceIn(0, DOMINO_VARIANTS - 1)}"
+
     fun music(world: WorldId): String = "musique_${world.code}"
 
     /** Son d'un évènement de simulation, ou null s'il est muet. */

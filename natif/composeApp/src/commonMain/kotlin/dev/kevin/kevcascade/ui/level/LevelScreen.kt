@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
@@ -36,23 +37,34 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.kevin.kevcascade.domain.play.FailReason
+import dev.kevin.kevcascade.domain.play.GuideStep
 import dev.kevin.kevcascade.domain.play.PlayMode
+import dev.kevin.kevcascade.presentation.board.BoardEffects
 import dev.kevin.kevcascade.presentation.level.LevelUiState
 import dev.kevin.kevcascade.presentation.level.LevelViewModel
 import dev.kevin.kevcascade.resources.Res
+import dev.kevin.kevcascade.resources.guide_drag
+import dev.kevin.kevcascade.resources.guide_launch
 import dev.kevin.kevcascade.resources.level_board
 import dev.kevin.kevcascade.resources.level_failed
+import dev.kevin.kevcascade.resources.level_failed_fell
+import dev.kevin.kevcascade.resources.level_failed_stopped
+import dev.kevin.kevcascade.resources.level_failed_timeout
 import dev.kevin.kevcascade.ui.board.BoardPainter
 import dev.kevin.kevcascade.ui.board.paintBackdrop
 import dev.kevin.kevcascade.ui.board.paintFlash
 import dev.kevin.kevcascade.ui.board.rememberSprites
 import dev.kevin.kit.ui.KeepScreenOn
 import kotlinx.coroutines.isActive
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import kotlin.math.roundToInt
 
 private const val NANOS = 1e9
 
@@ -106,22 +118,43 @@ private fun LevelContent(
         val side = maxWidth > maxHeight && maxHeight < SIDE_MAX_HEIGHT
         Canvas(Modifier.fillMaxSize()) { paintBackdrop(sprites, state.world) }
         val label = stringResource(Res.string.level_board)
-        val board: @Composable (Modifier) -> Unit = { m -> BoardView(vm, painter, geometry, label, m) }
+        val board: @Composable (Modifier) -> Unit = { m ->
+            Box(m) {
+                BoardView(vm, painter, geometry, label)
+                // Le compteur de chaîne flotte en haut du plateau, là où arrivent les « +1 ».
+                ChainBadge(
+                    state.chain,
+                    state.showChain,
+                    Modifier.align(Alignment.TopCenter).offset {
+                        val cam = geometry.camera
+                        IntOffset(0, (cam.oy + BoardEffects.COUNTER_Y.toFloat() * cam.scale).roundToInt() - CHAIN_HALF.roundToPx())
+                    },
+                )
+            }
+        }
         if (side) SideLayout(vm, state, actions, board) else StackLayout(vm, state, actions, board)
         Canvas(Modifier.fillMaxSize()) {
             vm.frameTick
             paintFlash(vm.effects.flash)
         }
         HintBubble(
-            state.hint,
+            when (state.guide) {
+                GuideStep.DRAG -> stringResource(Res.string.guide_drag)
+                GuideStep.LAUNCH -> stringResource(Res.string.guide_launch)
+                GuideStep.NONE -> state.hint
+            },
             vm::hideHint,
             Modifier
                 .align(if (side) Alignment.BottomStart else Alignment.TopCenter)
                 .windowInsetsPadding(WindowInsets.safeDrawing)
                 .then(if (side) SIDE_HINT else TOP_HINT),
         )
-        Toast(stringResource(Res.string.level_failed), state.toast, Modifier.align(BiasCenter))
-        state.result?.let { r -> ResultDialog(r, compact = side, onRetry = vm::retry, onNext = vm::next, onMap = vm::exit) }
+        Toast(stringResource(failText(state.failReason)), state.toast, Modifier.align(BiasCenter))
+        state.result?.let { r ->
+            ResultDialog(r, compact = side, onRetry = vm::retry, onNext = vm::next, onMap = vm::exit) { m ->
+                LevelPostcard(vm, painter, m)
+            }
+        }
     }
 }
 
@@ -210,6 +243,18 @@ private fun StackLayout(
         }
     }
 }
+
+/** La bulle d'échec dit pourquoi la tentative a raté. */
+private fun failText(reason: FailReason?): StringResource =
+    when (reason) {
+        FailReason.FELL -> Res.string.level_failed_fell
+        FailReason.STOPPED -> Res.string.level_failed_stopped
+        FailReason.TIMEOUT -> Res.string.level_failed_timeout
+        null -> Res.string.level_failed
+    }
+
+/** Demi-hauteur du compteur de chaîne, pour le centrer sur son point d'arrivée. */
+private val CHAIN_HALF = 18.dp
 
 private val SIDE_HINT =
     Modifier

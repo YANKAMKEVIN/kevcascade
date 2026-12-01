@@ -6,3 +6,8 @@ data class AppConfig(
     val fast: Boolean = false,
     val version: String = "",
 )
+
+/** Le jour courant (nombre de jours depuis 1970), pour la série quotidienne. */
+fun interface DayClock {
+    fun today(): Long
+}

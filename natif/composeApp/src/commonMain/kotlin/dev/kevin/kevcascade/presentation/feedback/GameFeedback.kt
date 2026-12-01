@@ -13,6 +13,7 @@ private const val IMPACT_GAP_MS = 40L
 private const val IMPACT_MAX = 0.5
 private const val IMPACT_SPEED = 18.0
 private const val EXPLODE_STRENGTH = 0.8f
+private const val LINK_VOLUME = 0.45f
 
 /**
  * Sons et vibrations du jeu, mêmes règles que `Sfx` du web : réglages respectés, chocs limités à un
@@ -53,6 +54,19 @@ class GameFeedback(
             }
             sounds.play(name, volume)
         }
+    }
+
+    /**
+     * Un maillon de plus dans la réaction : un léger tic sous le doigt et, si [note], la note suivante de la
+     * gamme du monde. Le son monte d'un cran à chaque maillon, jusqu'en haut de la gamme.
+     */
+    fun link(
+        count: Int,
+        note: Boolean,
+    ) {
+        val s = settings()
+        if (s.haptics) haptics.tick()
+        if (s.sfx && note) sounds.play(SoundBank.link(count, world), LINK_VOLUME)
     }
 
     fun haptic(cue: HapticCue) {

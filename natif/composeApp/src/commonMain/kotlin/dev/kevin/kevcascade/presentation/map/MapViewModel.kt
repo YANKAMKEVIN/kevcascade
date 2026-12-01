@@ -52,6 +52,8 @@ class MapViewModel(
 
     fun back() = navigator.back()
 
+    fun openAlbum() = navigator.openAlbum()
+
     companion object {
         fun stateOf(save: SaveData): MapUiState {
             val cur = Progression.continueLevelId(save)

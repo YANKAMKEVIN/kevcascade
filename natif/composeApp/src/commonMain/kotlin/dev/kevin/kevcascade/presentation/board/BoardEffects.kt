@@ -33,8 +33,17 @@ object FxColors {
 @Suppress("MagicNumber", "TooManyFunctions")
 class BoardEffects(
     private val rnd: Random = Random.Default,
+    /** Taille de la réserve de particules (une carte postale figée n'en a pas besoin). */
+    particleCapacity: Int = 520,
 ) {
-    val particles = Particles(520, rnd)
+    val particles = Particles(particleCapacity, rnd)
+
+    /** Les « +1 » de la chaîne qui volent du maillon jusqu'au compteur. */
+    val motes: Array<LinkMote> = Array(MOTES) { LinkMote() }
+
+    /** Battement du compteur de chaîne : 1 quand un « +1 » arrive, puis retombe. */
+    var linkPulse = 0.0
+        private set
 
     /** Temps de l'animation (pulsations, hélices, flammes), en secondes. */
     var time = 0.0
@@ -68,6 +77,8 @@ class BoardEffects(
 
     fun reset() {
         particles.clear()
+        for (m in motes) m.alive = false
+        linkPulse = 0.0
         trailLength = 0
         shake = 0.0
         flash = 0.0
@@ -90,6 +101,30 @@ class BoardEffects(
     fun trailY(i: Int): Double = trailXY[slot(i) + 1]
 
     private fun slot(i: Int) = ((trailHead - trailLength + i + TRAIL) % TRAIL) * 2
+
+    /** Un maillon de la chaîne en ([x], [y]) : un « +1 » part vers le compteur. */
+    fun onLink(
+        x: Double,
+        y: Double,
+    ) {
+        val m = motes.firstOrNull { !it.alive } ?: motes.minBy { 1 - it.t }
+        m.alive = true
+        m.t = 0.0
+        m.x0 = x
+        m.y0 = y
+    }
+
+    private fun advanceMotes(dt: Double) {
+        linkPulse = max(0.0, linkPulse - dt * 4)
+        for (m in motes) {
+            if (!m.alive) continue
+            m.t += dt / MOTE_SECONDS
+            if (m.t >= 1.0) {
+                m.alive = false
+                linkPulse = 1.0
+            }
+        }
+    }
 
     /** Transforme les évènements de la simulation en particules et secousses. */
     @Suppress("CyclomaticComplexMethod", "LongMethod")
@@ -142,6 +177,7 @@ class BoardEffects(
     ) {
         time += dt
         particles.update(dt)
+        advanceMotes(dt)
         shake = max(0.0, shake - dt * 1.2)
         flash = max(0.0, flash - dt * 1.6)
         shakeX = (rnd.nextDouble() - 0.5) * shake * 0.6
@@ -181,8 +217,32 @@ class BoardEffects(
 
     companion object {
         const val TRAIL = 26
+        const val MOTES = 12
+
+        /** Durée du vol d'un « +1 » (s) : assez court pour que le compteur suive la réaction. */
+        const val MOTE_SECONDS = 0.4
+
+        /** Où est le compteur de chaîne sur le plateau (m) : en haut, au centre. */
+        const val COUNTER_X = 5.0
+        const val COUNTER_Y = 0.7
 
         /** `Math.round` de JavaScript (arrondi vers +∞ à 0,5). */
         private fun jsRound(v: Double): Int = kotlin.math.floor(v + 0.5).roundToInt()
     }
+}
+
+/** Un « +1 » en vol : parti de ([x0], [y0]), il arrive au compteur quand [t] atteint 1. */
+class LinkMote {
+    var alive = false
+    var t = 0.0
+    var x0 = 0.0
+    var y0 = 0.0
+
+    /** Avancée adoucie : départ vif, arrivée douce. */
+    private val eased: Double get() = 1 - (1 - t) * (1 - t)
+
+    val x: Double get() = x0 + (BoardEffects.COUNTER_X - x0) * eased
+
+    /** Le vol s'arrondit vers le haut, comme une étincelle soufflée. */
+    val y: Double get() = y0 + (BoardEffects.COUNTER_Y - y0) * eased - kotlin.math.sin(t * PI) * 0.6
 }

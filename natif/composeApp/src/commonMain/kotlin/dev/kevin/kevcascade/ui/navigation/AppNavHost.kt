@@ -26,6 +26,7 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import dev.kevin.kevcascade.presentation.navigation.AppNavigator
 import dev.kevin.kevcascade.presentation.navigation.Entry
 import dev.kevin.kevcascade.presentation.navigation.Route
+import dev.kevin.kevcascade.ui.album.AlbumScreen
 import dev.kevin.kevcascade.ui.level.LevelScreen
 import dev.kevin.kevcascade.ui.map.MapScreen
 import dev.kevin.kevcascade.ui.title.TitleScreen
@@ -91,6 +92,7 @@ private fun Screen(entry: Entry) {
     when (val r = entry.route) {
         Route.Title -> TitleScreen()
         Route.Map -> MapScreen()
+        Route.Album -> AlbumScreen()
         is Route.Level -> LevelScreen(r.id)
     }
 }

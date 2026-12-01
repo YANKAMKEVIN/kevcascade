@@ -38,7 +38,7 @@ enum class ButtonStyle(
 ) {
     GOLD(listOf(Color(0xFFF6D37C), Color(0xFFD9A441), Color(0xFFB8822B)), listOf(0f, 0.55f, 1f), Color(0xFF7A5420), Pal.Ink),
     GO(listOf(Color(0xFFFFE39A), Color(0xFFFFCF5A), Color(0xFFF0A93A)), listOf(0f, 0.5f, 1f), Color(0xFF7A5420), Pal.Ink),
-    STOP(listOf(Color(0xFFFF8F80), Color(0xFFFF6B5B), Color(0xFFC9473A)), listOf(0f, 0.55f, 1f), Color(0xFF7D2B22), Color.White),
+    STOP(listOf(Color(0xFFFF8F80), Color(0xFFFF6B5B), Color(0xFFC9473A)), listOf(0f, 0.55f, 1f), Color(0xFF7D2B22), Pal.Ink),
     SECONDARY(listOf(Color(0xFF3D2F57), Color(0xFF2B1D3A), Color(0xFF2B1D3A)), listOf(0f, 1f, 1f), Color(0xFF160E22), Pal.Paper),
 }
 

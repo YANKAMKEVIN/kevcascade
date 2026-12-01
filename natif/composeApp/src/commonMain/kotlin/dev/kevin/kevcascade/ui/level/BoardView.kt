@@ -24,9 +24,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.kevin.kevcascade.domain.play.GuideStep
 import dev.kevin.kevcascade.domain.play.PlayMode
 import dev.kevin.kevcascade.presentation.board.BoardCamera
 import dev.kevin.kevcascade.presentation.level.LevelViewModel
+import dev.kevin.kevcascade.ui.board.BoardAids
 import dev.kevin.kevcascade.ui.board.BoardFrame
 import dev.kevin.kevcascade.ui.board.BoardPainter
 import kotlinx.coroutines.CancellationException
@@ -97,7 +99,8 @@ fun BoardView(
         // Lu ici : seule la phase de dessin est rejouée à chaque image.
         vm.frameTick
         val s = vm.session
-        val frame = BoardFrame(s.level, s.sim, s.mode == PlayMode.EDIT, s.selected, s.drag, s.hiddenIndex, vm.effects)
+        val aids = BoardAids(s.preview, s.lastTrace, s.guideTarget.takeIf { s.guideStep == GuideStep.DRAG })
+        val frame = BoardFrame(s.level, s.sim, s.mode == PlayMode.EDIT, s.selected, s.drag, s.hiddenIndex, vm.effects, aids)
         with(painter) { paint(frame, geometry.camera) }
     }
 }

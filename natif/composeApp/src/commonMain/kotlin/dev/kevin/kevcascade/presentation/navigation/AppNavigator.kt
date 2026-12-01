@@ -22,6 +22,10 @@ class AppNavigator {
 
     fun openMap() = stack.push(entry(Route.Map))
 
+    fun openAlbum() {
+        if (current !is Route.Album) stack.push(entry(Route.Album))
+    }
+
     /** Ouvre un niveau ; depuis un autre niveau (« Suivant »), il le remplace. */
     fun openLevel(id: String) {
         if (current is Route.Level) stack.replaceTop(entry(Route.Level(id))) else stack.push(entry(Route.Level(id)))

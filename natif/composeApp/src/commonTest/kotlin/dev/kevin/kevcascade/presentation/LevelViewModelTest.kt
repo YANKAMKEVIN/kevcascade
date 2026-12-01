@@ -13,10 +13,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
-private const val FRAME = 1.0 / 60
+internal const val FRAME = 1.0 / 60
 
 /** Pose une pièce comme le ferait le doigt : glisser depuis le plateau d'outils, puis tourner. */
-private fun LevelViewModel.place(p: Placement) {
+internal fun LevelViewModel.place(p: Placement) {
     val before = session.placements.size
     beginTrayDrag(p.kind, 0.0, 0.0, touch = false)
     pointerMove(p.x, p.y - 0.3, farEnough = true)
@@ -31,7 +31,7 @@ private fun LevelViewModel.place(p: Placement) {
     fail("Angle ${p.angle} jamais atteint")
 }
 
-private fun LevelViewModel.runUntil(
+internal fun LevelViewModel.runUntil(
     maxSeconds: Double = 60.0,
     done: () -> Boolean,
 ) {

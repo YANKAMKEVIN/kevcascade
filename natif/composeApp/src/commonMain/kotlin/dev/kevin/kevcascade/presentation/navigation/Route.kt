@@ -6,6 +6,9 @@ sealed interface Route {
 
     data object Map : Route
 
+    /** L'album des cartes postales. */
+    data object Album : Route
+
     data class Level(
         val id: String,
     ) : Route

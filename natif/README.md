@@ -10,7 +10,7 @@ les deux s'installent côte à côte (`dev.kevin.kevcascade` et `dev.kevin.kevca
 ## Essayer
 
 - **Android** : à chaque fusion dans `main`, la CI publie
-  [kevcascade-natif.apk](https://github.com/yankamkevin/kevcascade/releases/download/natif-v1.2.0/kevcascade-natif.apk)
+  [kevcascade-natif.apk](https://github.com/yankamkevin/kevcascade/releases/download/natif-v1.3.0/kevcascade-natif.apk)
   (signé avec la clé de Kevin, R8, release).
 - **iOS** : sans compte Apple Developer, l'appli est compilée et lancée sur simulateur en CI uniquement.
 - **Bureau** (développement) : `./gradlew :composeApp:run` ouvre le jeu dans une fenêtre.
@@ -30,6 +30,23 @@ les deux s'installent côte à côte (`dev.kevin.kevcascade` et `dev.kevin.kevca
 Architecture propre (domain / data / presentation / ui / di), MVVM, Koin, textes dans
 `composeResources/values/strings.xml`. Le plateau est dessiné dans un seul `Canvas` par image, sans
 allocation par objet ; les illustrations sont chargées en chaînes de mip-maps pour rester nettes à toute taille.
+
+## Ce que le natif ajoute au jeu web
+
+La simulation, les niveaux et la sauvegarde principale restent ceux du web, au bit près. Le natif ajoute, autour,
+ce que la grille de QA des meilleurs jeux mobiles demande :
+
+- **Trajectoire fantôme** : dans l'atelier, le chemin de Lumi jusqu'à son premier rebond, retracé à chaque pièce bougée.
+- **Tutoriel guidé** au premier niveau : silhouette qui brille, main qui montre le geste, pièce qui s'aimante.
+- **Chaîne** : compteur « ×N », « +1 » qui volent du maillon au compteur, note qui monte d'un cran, vibration légère.
+- **Échec expliqué** (sortie, arrêt, boucle), trace de la tentative ratée, retour à l'atelier en 0,6 s et bouton « Relancer ».
+- **Victoire** : huit titres, phrase qui nomme la performance, carte postale de la scène finale, album du monde qui se remplit.
+- **Album** de cartes postales (une page par monde) et **série** de jours joués d'affilée.
+
+Ces données propres au natif vivent dans une seconde sauvegarde versionnée (`kevcascade.meta`), pour que
+`kevcascade.save` reste identique à celle du web. Les tests `QaGridTest` (tailles et place des boutons, un toucher
+du titre au plateau, relance en un toucher) et `AccessibilityTest` (contrastes WCAG, simulation du daltonisme)
+tiennent la grille dans la CI.
 
 ## Le jeu web comme spécification
 

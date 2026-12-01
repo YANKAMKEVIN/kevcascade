@@ -7,16 +7,27 @@ import androidx.lifecycle.ViewModel
 import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.model.PieceKind
 import dev.kevin.kevcascade.domain.model.Placement
+import dev.kevin.kevcascade.domain.model.Postcard
+import dev.kevin.kevcascade.domain.play.FailReason
 import dev.kevin.kevcascade.domain.play.PlayCue
 import dev.kevin.kevcascade.domain.play.PlayMode
 import dev.kevin.kevcascade.domain.play.PlayRecorder
 import dev.kevin.kevcascade.domain.play.PlaySession
+import dev.kevin.kevcascade.domain.play.Win
+import dev.kevin.kevcascade.domain.progress.Performance
+import dev.kevin.kevcascade.domain.progress.Praises
 import dev.kevin.kevcascade.domain.progress.Progression
+import dev.kevin.kevcascade.domain.progress.Rewards
+import dev.kevin.kevcascade.domain.progress.Streaks
+import dev.kevin.kevcascade.domain.usecase.ObserveMetaUseCase
 import dev.kevin.kevcascade.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevcascade.domain.usecase.RecordLaunchUseCase
+import dev.kevin.kevcascade.domain.usecase.RecordPostcardUseCase
 import dev.kevin.kevcascade.domain.usecase.RecordWinUseCase
 import dev.kevin.kevcascade.domain.usecase.SaveDraftUseCase
+import dev.kevin.kevcascade.domain.usecase.TouchStreakUseCase
 import dev.kevin.kevcascade.presentation.AppConfig
+import dev.kevin.kevcascade.presentation.DayClock
 import dev.kevin.kevcascade.presentation.board.BoardEffects
 import dev.kevin.kevcascade.presentation.feedback.GameFeedback
 import dev.kevin.kevcascade.presentation.navigation.AppNavigator
@@ -34,6 +45,15 @@ class LevelDeps(
     val feedback: GameFeedback,
     val navigator: AppNavigator,
     val config: AppConfig,
+    val meta: LevelMeta,
+)
+
+/** Album et série quotidienne, tenus à jour par les parties. */
+class LevelMeta(
+    val observe: ObserveMetaUseCase,
+    val recordPostcard: RecordPostcardUseCase,
+    val touchStreak: TouchStreakUseCase,
+    val clock: DayClock,
 )
 
 private const val TOAST_SECONDS = 1.6
@@ -65,6 +85,13 @@ class LevelViewModel(
             recorder = Recorder(),
             speed = if (fast) FAST_SPEED else 1.0,
             maxSubsteps = if (fast) FAST_SUBSTEPS else PlaySession.DEFAULT_SUBSTEPS,
+            // Tutoriel guidé : seulement au premier niveau, tant qu'il n'a jamais été réussi.
+            guided =
+                level.id == Levels.all.first().id &&
+                    deps
+                        .observeProgress()
+                        .value.levels[level.id]
+                        ?.solved != true,
         )
     val effects = BoardEffects()
 
@@ -73,6 +100,7 @@ class LevelViewModel(
         private set
 
     private var toastLeft = 0.0
+    private var failReason: FailReason? = null
     private var refusals = 0
     private var result: LevelResult? = null
     private var lastRevision = -1L
@@ -97,13 +125,16 @@ class LevelViewModel(
     private inner class Recorder : PlayRecorder {
         override fun saveDraft(placements: List<Placement>) = deps.saveDraft(level.id, placements)
 
-        override fun recordLaunch() = deps.recordLaunch()
+        override fun recordLaunch() {
+            deps.recordLaunch()
+            deps.meta.touchStreak(deps.meta.clock.today())
+        }
 
-        override fun recordWin(
-            sparks: Int,
-            totalSparks: Int,
-            pieces: Int,
-        ): Int = deps.recordWin(level.id, sparks, totalSparks, pieces)
+        override fun recordWin(win: Win): Int {
+            val stars = deps.recordWin(level.id, win.sparks, win.totalSparks, win.pieces)
+            deps.meta.recordPostcard(level.id, Postcard(win.placements, win.chain, stars))
+            return stars
+        }
     }
 
     /** Une image : avance la partie et les effets de [dtSeconds] (borné comme sur le web). */
@@ -131,11 +162,32 @@ class LevelViewModel(
                 is PlayCue.Vibrate -> deps.feedback.haptic(c.haptic)
                 PlayCue.Reset -> effects.reset()
                 PlayCue.Refused -> refusals++
-                PlayCue.Failed -> toastLeft = TOAST_SECONDS
-                is PlayCue.Result -> result = LevelResult(c.stars, c.sparks, c.total)
+                is PlayCue.Failed -> {
+                    toastLeft = TOAST_SECONDS
+                    failReason = c.reason
+                }
+                is PlayCue.Link -> {
+                    effects.onLink(c.x, c.y)
+                    deps.feedback.link(c.count, note = !c.domino)
+                }
+                is PlayCue.Result -> result = resultOf(c)
             }
             lastRevision = -1
         }
+    }
+
+    /** La fenêtre de victoire : félicitation, album du monde et série en cours. */
+    private fun resultOf(c: PlayCue.Result): LevelResult {
+        val meta = deps.meta
+        return LevelResult(
+            stars = c.stars,
+            sparks = c.sparks,
+            total = c.total,
+            chain = c.chain,
+            praise = Praises.of(Levels.indexOf(level.id), Performance(c.stars, c.sparks, c.total, c.chain, c.attempts)),
+            reward = Rewards.after(deps.observeProgress().value, level.id),
+            streak = Streaks.alive(meta.observe().value.streak, meta.clock.today()),
+        )
     }
 
     private fun publishIfChanged() {
@@ -159,6 +211,10 @@ class LevelViewModel(
                 totalSparks = s.sim.totalSparks,
                 hint = level.hint?.takeIf { s.hintVisible },
                 toast = toastLeft > 0,
+                failReason = failReason,
+                relaunch = s.lastFail != null && s.mode == PlayMode.EDIT,
+                chain = s.chain,
+                guide = s.guideStep,
                 refusals = refusals,
                 result = result,
             )
