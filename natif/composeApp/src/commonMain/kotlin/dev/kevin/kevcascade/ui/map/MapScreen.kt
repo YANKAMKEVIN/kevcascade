@@ -61,6 +61,7 @@ import dev.kevin.kevcascade.resources.Res
 import dev.kevin.kevcascade.resources.fond_etabli
 import dev.kevin.kevcascade.resources.fond_jardin
 import dev.kevin.kevcascade.resources.fond_toits
+import dev.kevin.kevcascade.resources.map_album
 import dev.kevin.kevcascade.resources.map_back
 import dev.kevin.kevcascade.resources.map_level
 import dev.kevin.kevcascade.resources.map_level_locked
@@ -80,7 +81,7 @@ import org.koin.compose.viewmodel.koinViewModel
 @Composable
 fun MapScreen(vm: MapViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    MapContent(state, onBack = { vm.back() }, onOpen = vm::open)
+    MapContent(state, onBack = { vm.back() }, onOpen = vm::open, onAlbum = { vm.openAlbum() })
 }
 
 private val CARD = RoundedCornerShape(22.dp)
@@ -99,6 +100,7 @@ fun MapContent(
     state: MapUiState,
     onBack: () -> Unit,
     onOpen: (LevelCell) -> Unit,
+    onAlbum: () -> Unit = {},
 ) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     Box(
@@ -136,6 +138,7 @@ fun MapContent(
                         stringResource(Res.string.map_stars, state.stars, state.maxStars),
                         style = Kev.type.body.copy(fontWeight = FontWeight.ExtraBold, color = Pal.Lumi),
                     )
+                    KevIconButton(KevIcons.Album, stringResource(Res.string.map_album), onAlbum, Modifier.testTag("open-album"))
                 }
             }
             items(state.worlds, key = { it.world.code }) { WorldCard(it, onOpen) }
@@ -242,7 +245,8 @@ private fun LevelButton(
                     repeat(3) { i ->
                         val on = i < cell.stars
                         Text(
-                            "★",
+                            // Pleine ou creuse : l'étoile gagnée ne se lit pas qu'à sa couleur.
+                            if (on) "★" else "☆",
                             style =
                                 Kev.type.small.copy(
                                     fontSize = 12.sp,

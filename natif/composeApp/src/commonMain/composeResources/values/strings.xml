@@ -8,11 +8,15 @@
     <string name="title_levels">Niveaux</string>
     <string name="title_settings">Réglages</string>
     <string name="title_credit">Mécanimo · %1$d / %2$d étoiles</string>
+    <string name="title_album">Album</string>
+    <string name="title_streak">Série : %1$d jours</string>
+    <string name="title_streak_one">Série : 1 jour</string>
 
     <!-- Carte -->
     <string name="map_title">Les dioramas</string>
     <string name="map_stars">★ %1$d / %2$d</string>
     <string name="map_back">Retour</string>
+    <string name="map_album">Album des cartes postales</string>
     <string name="map_level">Niveau %1$s %2$s</string>
     <string name="map_level_locked">Niveau %1$s %2$s (verrouillé)</string>
 
@@ -36,6 +40,14 @@
     <string name="level_remove">Retirer la pièce</string>
     <string name="level_clear">Tout retirer</string>
     <string name="level_failed">Lumi s’est arrêtée… Ajuste tes pièces !</string>
+    <string name="level_failed_fell">Lumi est sortie du diorama. Suis sa trace et corrige !</string>
+    <string name="level_failed_stopped">Lumi s’est arrêtée avant la lanterne. Suis sa trace et corrige !</string>
+    <string name="level_failed_timeout">La réaction tourne en rond. Change une pièce !</string>
+    <string name="level_relaunch">Relancer</string>
+    <string name="level_chain">Chaîne</string>
+    <string name="level_chain_count">Chaîne de %1$d maillons</string>
+    <string name="guide_drag">Glisse la planche sur la silhouette qui brille.</string>
+    <string name="guide_launch">Parfait ! Appuie sur Lancer.</string>
     <string name="level_board">Plateau du niveau</string>
     <string name="piece_plank">Planche</string>
     <string name="piece_spring">Ressort</string>
@@ -44,14 +56,39 @@
 
     <!-- Résultat -->
     <string name="result_label">Niveau réussi</string>
-    <string name="result_title_1">Lanterne allumée !</string>
-    <string name="result_title_2">Joli coup !</string>
-    <string name="result_title_3">Réaction parfaite !</string>
+    <string name="praise_0">Réaction parfaite !</string>
+    <string name="praise_1">Sans une fausse note !</string>
+    <string name="praise_2">Quelle cascade !</string>
+    <string name="praise_3">Du grand art !</string>
+    <string name="praise_4">Joli coup !</string>
+    <string name="praise_5">Bien joué !</string>
+    <string name="praise_6">Lanterne allumée !</string>
+    <string name="praise_7">Ça brille !</string>
+    <string name="feat_first_try">Trois étoiles du premier coup.</string>
+    <string name="feat_all_sparks">Toutes les étincelles ramassées : %1$d sur %1$d.</string>
+    <string name="feat_big_chain">Une chaîne de %1$d maillons d’affilée.</string>
+    <string name="feat_missed_sparks">Encore %1$d étincelles à attraper pour les trois étoiles.</string>
+    <string name="feat_missed_spark_one">Encore 1 étincelle à attraper pour les trois étoiles.</string>
+    <string name="feat_lantern">Lumi a retrouvé sa lanterne.</string>
+    <string name="reward_left">Album de %1$s : encore %2$d cartes</string>
+    <string name="reward_left_one">Album de %1$s : plus qu’une carte</string>
+    <string name="reward_complete">Album de %1$s complet !</string>
+    <string name="reward_next_world">%1$s s’ouvre.</string>
+    <string name="result_postcard">Carte postale de la scène finale</string>
+    <string name="result_streak">Série : %1$d jours</string>
     <string name="result_sparks">Étincelles : %1$d / %2$d</string>
     <string name="result_done">Niveau réussi</string>
     <string name="result_retry">Rejouer</string>
     <string name="result_next">Suivant</string>
     <string name="result_map">Carte</string>
+
+    <!-- Album -->
+    <string name="album_title">Album</string>
+    <string name="album_count">%1$d / %2$d cartes</string>
+    <string name="album_card">Carte postale %1$s %2$s</string>
+    <string name="album_card_empty">Carte %1$s à gagner</string>
+    <string name="album_chain">×%1$d</string>
+    <string name="album_empty">Chaque niveau réussi range ici la carte postale de sa scène finale.</string>
 
     <!-- Sauvegarde -->
     <string name="save_alert">Sauvegarde impossible : la mémoire de l’appareil est pleine ou bloquée. Ta progression reste gardée tant que l’appli est ouverte.</string>

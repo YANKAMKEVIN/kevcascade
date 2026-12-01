@@ -3,6 +3,8 @@ package dev.kevin.kevcascade.ui.level
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,13 +62,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.kevin.kevcascade.domain.model.PieceKind
+import dev.kevin.kevcascade.domain.play.GuideStep
 import dev.kevin.kevcascade.domain.play.PlayMode
 import dev.kevin.kevcascade.presentation.level.LevelUiState
 import dev.kevin.kevcascade.presentation.level.TrayPiece
 import dev.kevin.kevcascade.resources.Res
 import dev.kevin.kevcascade.resources.level_back
+import dev.kevin.kevcascade.resources.level_chain
+import dev.kevin.kevcascade.resources.level_chain_count
 import dev.kevin.kevcascade.resources.level_clear
 import dev.kevin.kevcascade.resources.level_launch
+import dev.kevin.kevcascade.resources.level_relaunch
 import dev.kevin.kevcascade.resources.level_remove
 import dev.kevin.kevcascade.resources.level_rotate_left
 import dev.kevin.kevcascade.resources.level_rotate_right
@@ -90,6 +97,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val PANEL_SHAPE = RoundedCornerShape(14.dp)
+
+/** Pastille de réserve : un corail assez sombre pour que le chiffre blanc reste lisible (contraste 5:1). */
+val BADGE_RED = Color(0xFFC9382B)
 private val PIECE_SHAPE = RoundedCornerShape(16.dp)
 
 fun pieceName(kind: PieceKind): StringResource =
@@ -193,6 +203,8 @@ fun TopBar(
     }
 }
 
+/** Hauteur du bouton Lancer, lèvre comprise : 56 dp de face, au-dessus des 52 dp de la grille de QA. */
+private val LAUNCH_HEIGHT = 60.dp
 private val TOOL_SIZE = 48.dp
 private val TOOL_GAP = 6.dp
 private val TOOLS_WIDTH = TOOL_SIZE * 3 + TOOL_GAP * 2
@@ -246,7 +258,7 @@ fun Tray(
         ) {
             PiecesRow(state.tray, actions, side)
             ToolSlot(state, actions)
-            LaunchButton(state, actions)
+            LaunchButton(state, actions, Modifier.fillMaxWidth())
         }
     } else {
         // Téléphone debout : les pièces, puis outils et Lancer. Deux lignes pour tenir sur 360 dp avec trois
@@ -257,9 +269,14 @@ fun Tray(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             PiecesRow(state.tray, actions, side)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Le bouton principal prend toute la largeur restante : grand, sous le pouce, impossible à manquer.
+            Row(
+                Modifier.widthIn(max = 440.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ToolSlot(state, actions)
-                LaunchButton(state, actions)
+                LaunchButton(state, actions, Modifier.weight(1f))
             }
         }
     }
@@ -296,21 +313,89 @@ private fun ToolSlot(
     }
 }
 
-/** Le grand bouton Lancer / Arrêter. */
+/**
+ * Le grand bouton Lancer / Arrêter. Après un échec il propose de relancer, d'un seul toucher ;
+ * à la dernière étape du tutoriel il bat doucement pour appeler le doigt.
+ */
 @Composable
 private fun LaunchButton(
     state: LevelUiState,
     actions: TrayActions,
+    modifier: Modifier = Modifier,
 ) {
     val edit = state.mode == PlayMode.EDIT
+    val label =
+        when {
+            !edit -> Res.string.level_stop
+            state.relaunch -> Res.string.level_relaunch
+            else -> Res.string.level_launch
+        }
+    val beat = remember { Animatable(1f) }
+    val calling = state.guide == GuideStep.LAUNCH
+    LaunchedEffect(calling) {
+        if (calling) {
+            beat.animateTo(1.06f, infiniteRepeatable(tween(520), RepeatMode.Reverse))
+        } else {
+            beat.snapTo(1f)
+        }
+    }
     KevButton(
-        stringResource(if (edit) Res.string.level_launch else Res.string.level_stop),
+        stringResource(label),
         actions.launch,
-        Modifier.testTag("launch"),
+        modifier
+            .height(LAUNCH_HEIGHT)
+            .graphicsLayer {
+                scaleX = beat.value
+                scaleY = beat.value
+            }.testTag("launch"),
         style = if (edit) ButtonStyle.GO else ButtonStyle.STOP,
         enabled = state.launchEnabled,
         large = true,
     )
+}
+
+/** Compteur de chaîne (« ×7 ») posé en haut du plateau : il saute à chaque maillon. */
+@Composable
+fun ChainBadge(
+    chain: Int,
+    visible: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val pop = remember { Animatable(1f) }
+    LaunchedEffect(chain) {
+        if (chain > 0) {
+            pop.snapTo(1.35f)
+            pop.animateTo(1f, tween(220))
+        }
+    }
+    val label = stringResource(Res.string.level_chain_count, chain)
+    AnimatedVisibility(
+        visible,
+        modifier,
+        enter = fadeIn(tween(120)) + scaleIn(tween(160), initialScale = 0.6f),
+        exit = fadeOut(tween(300)),
+    ) {
+        Row(
+            Modifier
+                .graphicsLayer {
+                    scaleX = pop.value
+                    scaleY = pop.value
+                }.shadow(8.dp, PANEL_SHAPE)
+                .background(Pal.Panel, PANEL_SHAPE)
+                .border(1.5.dp, Pal.Lumi.copy(alpha = 0.8f), PANEL_SHAPE)
+                .padding(horizontal = 12.dp, vertical = 4.dp)
+                .semantics { contentDescription = label }
+                .testTag("chain"),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(Res.string.level_chain),
+                style = Kev.type.small.copy(fontSize = 12.sp, color = Pal.Paper.copy(alpha = 0.85f)),
+            )
+            Text("×$chain", style = Kev.type.levelNumber.copy(color = Pal.Lumi))
+        }
+    }
 }
 
 @Composable
@@ -391,7 +476,7 @@ private fun TrayPieceButton(
                 .offset(6.dp, (-6).dp)
                 .widthIn(min = 24.dp)
                 .shadow(4.dp, RoundedCornerShape(12.dp))
-                .background(if (piece.disabled) Color(0xFF555555) else Pal.Coral, RoundedCornerShape(12.dp))
+                .background(if (piece.disabled) Color(0xFF555555) else BADGE_RED, RoundedCornerShape(12.dp))
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             contentAlignment = Alignment.Center,
         ) {

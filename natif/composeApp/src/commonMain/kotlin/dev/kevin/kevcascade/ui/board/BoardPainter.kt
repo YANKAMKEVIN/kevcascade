@@ -12,11 +12,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
 import dev.kevin.kevcascade.domain.model.LevelDef
+import dev.kevin.kevcascade.domain.model.Placement
 import dev.kevin.kevcascade.domain.model.WORLD_H
 import dev.kevin.kevcascade.domain.model.WORLD_W
 import dev.kevin.kevcascade.domain.model.WorldId
 import dev.kevin.kevcascade.domain.model.pieceSize
+import dev.kevin.kevcascade.domain.play.BallPath
 import dev.kevin.kevcascade.domain.play.Drag
+import dev.kevin.kevcascade.domain.play.TrajectoryPreview
 import dev.kevin.kevcascade.domain.sim.ActorKind
 import dev.kevin.kevcascade.domain.sim.Simulation
 import dev.kevin.kevcascade.presentation.board.BoardCamera
@@ -37,6 +40,17 @@ class BoardFrame(
     val drag: Drag?,
     val hiddenIndex: Int,
     val effects: BoardEffects,
+    /** Aides de l'atelier (trajectoire fantôme, trace, tutoriel) ; nul pour une scène figée. */
+    val aids: BoardAids? = null,
+)
+
+/** Ce que l'atelier montre en plus des objets pour aider le joueur. */
+class BoardAids(
+    val preview: TrajectoryPreview,
+    /** Chemin de la dernière tentative ratée. */
+    val trace: BallPath,
+    /** Silhouette du tutoriel guidé où poser la pièce, ou nul. */
+    val guideTarget: Placement?,
 )
 
 private val ORIGIN = Offset.Zero
@@ -54,6 +68,7 @@ class BoardPainter(
     private val sprites: Sprites,
 ) {
     private val entities = EntityPainter(sprites)
+    private val guides = GuidePainter()
     private val look = Look()
     private val trailColors = Array(TRAIL_STYLES) { i -> Color(255, 200, 90).copy(alpha = (i / 15f) * 0.45f) }
     private val dash = floatArrayOf(0.18f, 0.12f)
@@ -73,10 +88,21 @@ class BoardPainter(
         }) {
             paintBoardBackground(f.level.world)
             if (f.editing) paintZones(f.level, time)
+            val aids = f.aids?.takeIf { f.editing }
+            if (aids != null) with(guides) { paintTrace(aids.trace) }
             paintActors(f, time)
             paintTrail(fx)
             paintParticles(fx)
+            with(guides) {
+                paintMotes(fx)
+                if (aids != null) {
+                    paintPreview(aids.preview, time)
+                    aids.guideTarget?.let { paintSilhouette(it, time) }
+                }
+            }
             f.drag?.let { d -> d.ghost?.let { paintGhost(d, time) } }
+            // La main du tutoriel passe au-dessus de tout, et s'efface dès qu'un doigt tient une pièce.
+            if (aids?.guideTarget != null && f.drag == null) with(guides) { paintDragHand(aids.guideTarget, time) }
         }
     }
 
@@ -229,11 +255,13 @@ class BoardPainter(
         }) {
             with(entities) { drawOne(look, time, 0f, 0f, 0f) }
             drawRect(
-                if (d.valid) Color(255, 246, 216).copy(alpha = 0.9f) else Color(255, 90, 80).copy(alpha = 0.95f),
+                if (d.valid) GuideColors.Valid.copy(alpha = 0.9f) else GuideColors.Stop.copy(alpha = 0.95f),
                 Offset(-look.w / 2 - 0.1f, -look.h / 2 - 0.1f),
                 Size(look.w + 0.2f, look.h + 0.2f),
-                style = Stroke(0.05f),
+                style = Stroke(if (d.valid) 0.05f else 0.08f),
             )
+            // Pose refusée : une croix en plus du rouge, pour qui distingue mal les couleurs.
+            if (!d.valid) with(guides) { paintCross(0f, 0f, 0.22f, GuideColors.Stop, 0.09f) }
         }
     }
 }

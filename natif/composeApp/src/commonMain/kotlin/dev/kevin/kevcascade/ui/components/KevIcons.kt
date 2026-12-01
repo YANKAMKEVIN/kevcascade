@@ -36,6 +36,21 @@ object KevIcons {
     val Trash = stroke("trash", 2.2f, "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13")
     val Reset = stroke("reset", 2.4f, "M4 4l16 16M20 4L4 20")
 
+    /** Grille de niveaux. */
+    val Grid = stroke("grid", 2.2f, "M4 4h6v6H4z", "M14 4h6v6h-6z", "M4 14h6v6H4z", "M14 14h6v6h-6z")
+
+    /** Carte postale : un cadre et sa ligne d'horizon. */
+    val Album = stroke("album", 2.2f, "M3 5h18v14H3z", "M3 15l5-5 4 4 3-3 6 6", "M15.5 9.5h.01")
+
+    /** Roue des réglages. */
+    val Gear =
+        stroke(
+            "gear",
+            2.2f,
+            "M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7",
+            "M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1",
+        )
+
     /** Étoile dorée (`STAR_SVG`). */
     val Star: ImageVector =
         ImageVector

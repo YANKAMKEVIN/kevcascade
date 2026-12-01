@@ -1,13 +1,19 @@
 package dev.kevin.kevcascade.presentation
 
+import dev.kevin.kevcascade.data.repository.MetaRepositoryImpl
 import dev.kevin.kevcascade.data.repository.ProgressRepositoryImpl
+import dev.kevin.kevcascade.domain.repository.MetaRepository
 import dev.kevin.kevcascade.domain.repository.ProgressRepository
+import dev.kevin.kevcascade.domain.usecase.ObserveMetaUseCase
 import dev.kevin.kevcascade.domain.usecase.ObserveProgressUseCase
 import dev.kevin.kevcascade.domain.usecase.RecordLaunchUseCase
+import dev.kevin.kevcascade.domain.usecase.RecordPostcardUseCase
 import dev.kevin.kevcascade.domain.usecase.RecordWinUseCase
 import dev.kevin.kevcascade.domain.usecase.SaveDraftUseCase
+import dev.kevin.kevcascade.domain.usecase.TouchStreakUseCase
 import dev.kevin.kevcascade.presentation.feedback.GameFeedback
 import dev.kevin.kevcascade.presentation.level.LevelDeps
+import dev.kevin.kevcascade.presentation.level.LevelMeta
 import dev.kevin.kevcascade.presentation.navigation.AppNavigator
 import dev.kevin.kit.save.MemoryStore
 import dev.kevin.kit.ui.Haptics
@@ -79,7 +85,12 @@ class RecordingHaptics : Haptics {
 class TestWorld(
     val repo: ProgressRepository = ProgressRepositoryImpl(MemoryStore()),
     val config: AppConfig = AppConfig(version = "test"),
+    val meta: MetaRepository = MetaRepositoryImpl(MemoryStore()),
 ) {
+    /** Jour courant de l'horloge de test (série quotidienne). */
+    var today = 20_000L
+    val clock = DayClock { today }
+    val observeMeta = ObserveMetaUseCase(meta)
     val sounds = RecordingSounds()
     val haptics = RecordingHaptics()
     val navigator = AppNavigator()
@@ -96,6 +107,7 @@ class TestWorld(
             feedback,
             navigator,
             config,
+            LevelMeta(observeMeta, RecordPostcardUseCase(meta), TouchStreakUseCase(meta), clock),
         )
 }
 

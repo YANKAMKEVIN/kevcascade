@@ -77,6 +77,8 @@ sealed interface PlayCue {
         val count: Int,
         val x: Double,
         val y: Double,
+        /** Un domino sonne déjà sa propre note : pas de note de chaîne en plus. */
+        val domino: Boolean,
     ) : PlayCue
 
     data class Result(
@@ -283,7 +285,7 @@ class PlaySession(
         for (e in events) {
             Chain.linkAt(e)?.let { at ->
                 chain++
-                cue(PlayCue.Link(chain, at.x, at.y))
+                cue(PlayCue.Link(chain, at.x, at.y, e is SimEvent.Domino))
                 changed()
             }
             when (e) {

@@ -1,27 +1,18 @@
 package dev.kevin.kevcascade
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.runDesktopComposeUiTest
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.kevin.kevcascade.di.appModules
 import dev.kevin.kevcascade.domain.levels.Levels
 import dev.kevin.kevcascade.domain.model.LevelDef
 import dev.kevin.kevcascade.domain.model.Placement
 import dev.kevin.kevcascade.domain.play.PlaySession
+import dev.kevin.kevcascade.domain.repository.MetaRepository
 import dev.kevin.kevcascade.domain.repository.ProgressRepository
 import dev.kevin.kevcascade.presentation.AppConfig
 import dev.kevin.kevcascade.presentation.board.BoardCamera
@@ -111,6 +102,22 @@ class AppJourneyTest {
             val save = repo.progress.value
             assertEquals(Levels.all.size, save.levels.values.count { it.stars == 3 })
             assertEquals(Levels.all.size.toLong(), save.stats.wins)
+
+            // Chaque réussite a rangé sa carte postale : l'album est complet, et s'ouvre depuis la carte.
+            val meta =
+                GlobalContext
+                    .get()
+                    .get<MetaRepository>()
+                    .meta.value
+            assertEquals(Levels.all.map { it.id }.toSet(), meta.postcards.keys)
+            assertTrue(meta.streak.count >= 1)
+            pump(TRANSITION_FRAMES)
+            onNodeWithTag("open-album").performClick()
+            pumpUntil("album")
+            pump(TRANSITION_FRAMES)
+            assertTrue(exists("postcard-1-1"))
+            onNodeWithTag("back").performClick()
+            pumpUntil("map")
         }
 
     @Test
@@ -165,55 +172,8 @@ class AppJourneyTest {
         fail("Angle ${p.angle} jamais atteint au niveau ${level.id}")
     }
 
-    private fun ComposeUiTest.exists(tag: String) =
-        onAllNodes(
-            hasTestTag(tag),
-        ).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
-
-    private fun ComposeUiTest.count(tag: String) = onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().size
-
-    private fun ComposeUiTest.pump(frames: Int) = repeat(frames) { mainClock.advanceTimeBy(FRAME_MS) }
-
-    private fun ComposeUiTest.pumpUntil(
-        tag: String,
-        maxFrames: Int = MAX_UI_FRAMES,
-    ) {
-        repeat(maxFrames) {
-            if (exists(tag)) return
-            mainClock.advanceTimeBy(FRAME_MS)
-        }
-        fail("« $tag » jamais affiché\n" + onAllNodes(isRoot()).printToString())
-    }
-
-    private fun ComposeUiTest.pumpWhile(tag: String) {
-        repeat(MAX_UI_FRAMES) {
-            if (!exists(tag)) return
-            mainClock.advanceTimeBy(FRAME_MS)
-        }
-        fail("« $tag » toujours affiché\n" + onAllNodes(isRoot()).printToString())
-    }
-
     private companion object {
-        const val FRAME_MS = 16L
-        const val TRANSITION_FRAMES = 30
-        const val MAX_UI_FRAMES = 300
         const val MAX_RUN_FRAMES = 2400
         const val MAX_TURNS = 26
     }
-}
-
-/** Cycle de vie « au premier plan » : la fenêtre de bureau le fournit, pas l'hôte de test. */
-private class ResumedOwner : LifecycleOwner {
-    private val registry = LifecycleRegistry.createUnsafe(this)
-    override val lifecycle: Lifecycle get() = registry
-
-    init {
-        registry.currentState = Lifecycle.State.RESUMED
-    }
-}
-
-@Composable
-private fun TestHost(content: @Composable () -> Unit) {
-    val owner = remember { ResumedOwner() }
-    CompositionLocalProvider(LocalLifecycleOwner provides owner, content = content)
 }

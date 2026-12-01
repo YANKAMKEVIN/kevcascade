@@ -71,7 +71,7 @@ fun kevTypography(): KevTypography {
         bodyBold = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 20.sp, color = Pal.Ink),
         small = TextStyle(fontFamily = sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 18.sp, color = Pal.Paper),
         button = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, letterSpacing = 0.02.em),
-        buttonLarge = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, letterSpacing = 0.02.em),
+        buttonLarge = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, letterSpacing = 0.02.em),
         levelNumber = TextStyle(fontFamily = sans, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Pal.Ink),
         badge =
             TextStyle(
