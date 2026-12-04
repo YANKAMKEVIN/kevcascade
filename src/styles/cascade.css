@@ -1,0 +1,42 @@
+/* ---------- Réaction en chaîne du coffret (src/ui/habillage/cascade.ts) ----------
+   Cycle de 7 s : la bille descend la rampe de laiton, tombe, les dominos basculent l'un après
+   l'autre, puis la lumière passe de levier en levier (--rang) et tout se remet en place.
+   Transformations et opacité seulement ; rien ne bouge sous prefers-reduced-motion. */
+.cascade { --cycle: 7s; position: relative; height: 30px; margin: -2px 2px 4px; overflow: hidden; pointer-events: none; }
+.cascade__rampe { position: absolute; left: 4px; top: 13px; width: 68%; height: 4px; border-radius: 2px; transform: rotate(2.5deg); transform-origin: 0 50%;
+  background: linear-gradient(180deg, #f6e3a0, var(--laiton) 55%, var(--laiton-fonce)); box-shadow: 0 2px 2px rgba(0, 0, 0, 0.4); }
+/* Le chariot a la longueur de la rampe : le décaler de 100 % amène la bille au bout. */
+.cascade__course { position: absolute; left: 0; bottom: 100%; width: 100%; height: 12px; animation: cascade-course var(--cycle) linear infinite; }
+.cascade__bille { position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fffbe8 0 1.5px, #ffe39a 3px, #ffcf5a 55%, #d98a2a); box-shadow: 0 0 8px rgba(255, 207, 90, 0.85); }
+.cascade__dominos { position: absolute; left: calc(68% + 14px); bottom: 3px; display: flex; gap: 10px; }
+.cascade__domino { display: block; width: 6px; height: 19px; border-radius: 1px; transform-origin: 100% 100%;
+  background: linear-gradient(90deg, #f3d9a6, var(--bois) 60%, #c79a5c); box-shadow: inset -1px 0 0 rgba(122, 84, 40, 0.5);
+  animation: cascade-domino var(--cycle) ease-in infinite; animation-delay: calc(var(--i) * 0.16s); }
+.cascade__domino:nth-child(even) { background: linear-gradient(90deg, #e05246, var(--laque) 60%, var(--laque-fonce)); }
+
+@keyframes cascade-course {
+  0% { transform: translate(0, 0); opacity: 0; }
+  4% { opacity: 1; }
+  38% { transform: translate(calc(100% - 12px), 0); }
+  43% { transform: translate(calc(100% + 2px), 14px); opacity: 1; }
+  47%, 100% { transform: translate(calc(100% + 2px), 14px); opacity: 0; }
+}
+@keyframes cascade-domino {
+  0%, 41% { transform: rotate(0); }
+  46% { transform: rotate(64deg); }
+  88% { transform: rotate(64deg); }
+  95%, 100% { transform: rotate(0); }
+}
+/* Les leviers du menu prennent le relais : la lueur passe de l'un à l'autre. */
+.title-actions .levier__pommeau::after { animation: cascade-passage var(--cycle, 7s) linear infinite; animation-delay: calc(3.4s + var(--rang, 0) * 0.42s); }
+@keyframes cascade-passage {
+  0% { opacity: 0; }
+  3% { opacity: 1; }
+  10%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cascade__course, .cascade__domino, .title-actions .levier__pommeau::after { animation: none !important; }
+  .cascade__course { opacity: 1; transform: none; }
+}

@@ -1,0 +1,46 @@
+/* ---------- Carte des dioramas : un panneau perforé d'atelier ----------
+   Chaque monde est une caisse de bois (son illustration en vitrine), chaque niveau un cube de bois. */
+.map-screen { overflow-y: auto; touch-action: pan-y; padding: calc(14px + var(--safe-top)) 14px calc(24px + var(--safe-bottom));
+  background: radial-gradient(circle, rgba(5, 9, 22, 0.55) 0 2px, transparent 2.6px) 0 0 / 22px 22px, linear-gradient(180deg, #22345a, var(--nuit) 50%, #121d36); }
+.map-head { flex-shrink: 0; width: min(560px, 100%); display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 6px; border-radius: 5px;
+  background: var(--bois-verni); color: var(--nuit); box-shadow: var(--relief-bois), 0 4px 0 var(--bois-ombre), 0 10px 18px rgba(3, 6, 16, 0.5); }
+.map-head .bloc { box-shadow: var(--relief-bois), 0 3px 0 var(--bois-ombre); }
+.map-head h2 { flex: 1; margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 24px; line-height: 1.1; }
+.star-total { padding: 4px 9px; border-radius: 3px; font-weight: 800; white-space: nowrap; color: var(--nuit);
+  background: linear-gradient(180deg, var(--laiton-clair), var(--laiton)); box-shadow: inset 0 0 0 1px var(--laiton-fonce); }
+
+.world { flex-shrink: 0; width: min(560px, 100%); margin-top: 18px; position: relative; overflow: hidden; border: 8px solid transparent; border-radius: 6px;
+  background:
+    var(--vis) left 0 top 0 / 10px 10px no-repeat border-box,
+    var(--vis) right 0 top 0 / 10px 10px no-repeat border-box,
+    var(--vis) left 0 bottom 0 / 10px 10px no-repeat border-box,
+    var(--vis) right 0 bottom 0 / 10px 10px no-repeat border-box,
+    var(--fil) border-box,
+    linear-gradient(180deg, #e9c98f, #c99d5e) border-box;
+  box-shadow: 0 4px 0 var(--bois-ombre), 0 16px 32px rgba(3, 6, 16, 0.5); }
+.world-banner { height: 108px; background: center 40% / cover no-repeat; position: relative; display: flex; align-items: flex-end; padding: 10px 12px; }
+.world-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 14, 32, 0) 30%, rgba(10, 14, 32, 0.75)); }
+.world-banner > div { position: relative; z-index: 1; }
+/* Plaque laquée du monde, clouée sur la vitrine. */
+.world-banner h3 { display: inline-block; margin: 0; padding: 4px 12px 3px; border-radius: 2px; font-family: var(--font-title); font-weight: 400; font-size: 19px;
+  color: var(--creme-laque); background: var(--laque-vernie); box-shadow: 0 2px 0 var(--laque-fonce), 0 4px 8px rgba(0, 0, 0, 0.4); }
+.world-banner p { margin: 5px 0 0; font-size: 13px; font-weight: 700; color: var(--creme-laque); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 14px 12px 16px; background: linear-gradient(180deg, #22345a, var(--nuit)); }
+.level-btn { aspect-ratio: 1; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative;
+  background: var(--bois-verni); color: var(--nuit); box-shadow: var(--relief-bois), 0 5px 0 var(--bois-ombre), 0 9px 14px rgba(3, 6, 16, 0.45);
+  transition: transform 0.1s ease; }
+.level-btn:active { transform: translateY(3px); }
+.level-num { font-family: var(--font-title); font-size: 26px; line-height: 1; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.level-btn .stars { font-size: 12px; letter-spacing: 1px; color: rgba(74, 52, 19, 0.45); }
+.level-btn .stars .on { color: var(--laiton-fonce); }
+/* Le prochain diorama : cube laqué, étoiles de laiton clair. */
+.level-btn.current { background: var(--laque-vernie); color: var(--bois); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 5px 0 var(--laque-fonce), 0 9px 14px rgba(3, 6, 16, 0.45); }
+.level-btn.current .level-num { text-shadow: 0 -1px 0 rgba(80, 10, 5, 0.5); }
+.level-btn.current .stars { color: rgba(251, 235, 200, 0.5); }
+.level-btn.current .stars .on { color: var(--laiton-clair); }
+.level-btn.locked { pointer-events: none; background: var(--fil), linear-gradient(180deg, #5c3d1f, var(--bois-noyer)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 5px 0 #2a1a0a; }
+.level-btn.locked .stars { color: rgba(231, 197, 138, 0.28); }
+.cadenas { width: 26px; height: 26px; display: block; }
+.cadenas svg { width: 100%; height: 100%; display: block; }
+.level-btn:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }

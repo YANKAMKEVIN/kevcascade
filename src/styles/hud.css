@@ -1,0 +1,59 @@
+/* ---------- Interface de la partie : enseigne, réglette à étincelles, étagère à pièces ---------- */
+.hud-top { position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px; padding: calc(10px + var(--safe-top)) 12px 0; pointer-events: none; }
+.hud-top > * { pointer-events: auto; }
+/* Enseigne du niveau : planchette suspendue. */
+.level-title { flex: 0 1 auto; min-width: 0; margin: 0 auto; padding: 4px 12px 5px; border-radius: 4px; text-align: center; color: var(--nuit);
+  background: var(--bois-verni); box-shadow: var(--relief-bois), 0 3px 0 var(--bois-ombre), 0 6px 12px rgba(3, 6, 16, 0.45); }
+.level-title b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 17px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.level-title span { display: block; font-size: 11.5px; font-weight: 700; color: #4a3413; }
+
+/* Réglette de bois à godets de laiton : chaque étincelle trouvée y pose une bille allumée. */
+.spark-meter { display: flex; gap: 6px; padding: 7px 9px; border-radius: 4px; background: var(--bois-verni); box-shadow: var(--relief-bois), 0 3px 0 var(--bois-ombre), 0 6px 12px rgba(3, 6, 16, 0.45); }
+.spark-meter i { display: block; width: 20px; height: 20px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #5a4218 0 3px, #7d6024 6px, var(--laiton) 8px, var(--laiton-clair) 9.2px, var(--laiton-fonce) 10px); }
+.spark-meter i.on { background: radial-gradient(circle at 40% 34%, #fffbe8 0 1.5px, #ffe39a 3px, #ffcf5a 5.5px, #e09b1c 7.5px, var(--laiton) 8.5px, var(--laiton-clair) 9.5px, var(--laiton-fonce) 10px);
+  box-shadow: 0 0 10px rgba(255, 207, 90, 0.8); }
+
+/* Étagère de bois à casiers (fond de feutre bleu nuit), bordée d'une baguette laquée. */
+.tray { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px calc(12px + var(--safe-bottom)); display: flex; align-items: center; gap: 8px; justify-content: center;
+  background: var(--fil), linear-gradient(180deg, #c99d5e, #a87a42);
+  box-shadow: inset 0 4px 0 var(--laque), inset 0 6px 0 var(--laque-fonce), 0 -8px 18px rgba(3, 6, 16, 0.4); }
+.pieces { display: flex; gap: 8px; }
+.piece { width: 64px; height: 64px; border-radius: 5px; position: relative; display: grid; place-items: center; touch-action: none;
+  background: radial-gradient(ellipse at 50% 40%, rgba(120, 150, 210, 0.25), transparent 70%), linear-gradient(180deg, #16223d, var(--nuit-clair));
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), inset 0 -1px 0 rgba(255, 255, 255, 0.2), 0 0 0 3px #e3c086, 0 0 0 4px var(--bois-ombre); }
+.piece-svg { width: 52px; height: 52px; pointer-events: none; }
+.piece-svg svg { width: 100%; height: 100%; }
+.piece img { width: 52px; height: 52px; object-fit: contain; pointer-events: none; }
+/* Étiquette de laiton : la réserve. */
+.piece .count { position: absolute; top: -8px; right: -9px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 3px; display: grid; place-items: center;
+  font-size: 14px; font-weight: 800; color: var(--nuit); background: linear-gradient(180deg, var(--laiton-clair), var(--laiton));
+  box-shadow: inset 0 0 0 1px var(--laiton-fonce), 0 2px 4px rgba(0, 0, 0, 0.4); }
+.piece.empty img, .piece.empty .piece-svg { opacity: 0.35; }
+.piece.empty { pointer-events: none; }
+.piece.empty .count { background: linear-gradient(180deg, #8c8370, #6b6454); color: #f4ecd9; }
+.piece:focus-visible { outline: 3px solid var(--nuit); outline-offset: 5px; }
+.sel-tools { display: flex; gap: 8px; }
+.sel-tools[hidden] { display: none; }
+.levier--plateau { flex: 0 1 auto; min-width: 116px; min-height: 56px; }
+.levier--plateau .levier__libelle { font-size: 18px; }
+
+/* Consigne : planchette suspendue à deux ficelles. */
+.hint { position: fixed; left: 50%; transform: translateX(-50%); top: calc(82px + var(--safe-top)); width: min(400px, calc(100% - 40px));
+  padding: 10px 16px; border-radius: 3px; color: var(--nuit); font-weight: 700; font-size: 15px; line-height: 1.35; text-align: center;
+  background: var(--bois-verni); box-shadow: var(--relief-bois), 0 4px 0 var(--bois-ombre), 0 10px 20px rgba(3, 6, 16, 0.45); animation: drop 0.4s ease-out; }
+.hint::before, .hint::after { content: ''; position: absolute; bottom: 100%; width: 2px; height: 18px;
+  background: repeating-linear-gradient(180deg, #e8dcc0 0 3px, #b9a77f 3px 5px); }
+.hint::before { left: 16%; }
+.hint::after { right: 16%; }
+@keyframes drop { from { opacity: 0; transform: translate(-50%, -10px); } }
+
+/* Annonce brève : plaque laquée bleu nuit cerclée de laiton. */
+.toast { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); padding: 12px 20px; border-radius: 4px; pointer-events: none;
+  background: var(--nuit-laquee); color: var(--bois); font-weight: 800; font-size: 17px; text-align: center;
+  box-shadow: 0 0 0 2px var(--laiton), 0 0 0 3px var(--laiton-fonce), 0 14px 28px rgba(3, 6, 16, 0.55); animation: pop 0.25s ease-out; }
+@keyframes pop { from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); } }
+
+@media (min-width: 900px) {
+  .piece { width: 72px; height: 72px; }
+}

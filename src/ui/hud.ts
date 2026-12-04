@@ -4,6 +4,8 @@ import { PIECE_KINDS } from '../core/types';
 import { WORLDS } from '../core/levels';
 import { KEY_HELP } from '../game/keys';
 import { h, iconButton, STAR_SVG } from './dom';
+import { graver, levier } from './habillage/levier';
+import { ACTION } from './habillage/vocabulaire';
 
 export interface HudActions {
   back(): void;
@@ -60,7 +62,7 @@ export class Hud {
     act: HudActions,
   ) {
     const world = WORLDS.find((w) => w.id === level.world);
-    this.meter = h('div', { class: 'spark-meter', 'aria-label': 'Étincelles' });
+    this.meter = h('div', { class: 'spark-meter', role: 'img', 'aria-label': 'Étincelles' });
     const top = h(
       'div',
       { class: 'hud-top' },
@@ -103,7 +105,8 @@ export class Hud {
       iconButton('trash', 'Retirer la pièce', () => act.remove(), 'remove'),
     );
     this.clearBtn = iconButton('reset', 'Tout retirer', () => act.clear(), 'clear');
-    this.launchBtn = h('button', { class: 'btn go', 'data-testid': 'launch', onclick: () => act.launch() }, 'Lancer');
+    this.launchBtn = levier(ACTION.lancer, { teinte: 'laque', compact: true, testid: 'launch', onclick: () => act.launch() });
+    this.launchBtn.classList.add('levier--plateau');
     this.tray = h('div', { class: 'tray' }, pieces, this.tools, this.clearBtn, this.launchBtn);
     this.els.push(top, this.tray);
     root.append(top, this.tray);
@@ -124,11 +127,13 @@ export class Hud {
     }
     this.tools.hidden = !(v.selected && v.mode === 'edit');
     this.clearBtn.hidden = v.selected || !v.hasPieces || v.mode !== 'edit';
-    this.launchBtn.textContent = v.mode === 'edit' ? 'Lancer' : 'Arrêter';
-    this.launchBtn.className = v.mode === 'edit' ? 'btn go' : 'btn stop';
+    graver(this.launchBtn, v.mode === 'edit' ? ACTION.lancer : ACTION.arreter);
+    // Pendant la réaction, le levier reste abaissé : on le relève pour arrêter.
+    this.launchBtn.classList.toggle('levier--tire', v.mode !== 'edit');
     this.launchBtn.disabled = v.mode === 'done';
     this.meter.replaceChildren(...Array.from({ length: Math.max(v.totalSparks, 0) }, (_, i) => h('i', { class: i < v.sparks ? 'on' : '' })));
     this.meter.hidden = v.totalSparks === 0;
+    this.meter.setAttribute('aria-label', `Étincelles : ${v.sparks} sur ${v.totalSparks}`);
   }
 
   hideHint(): void {
@@ -166,17 +171,17 @@ export class Hud {
       { class: 'modal-back' },
       h(
         'div',
-        { class: 'modal', role: 'dialog', 'aria-modal': 'true', tabindex: -1, 'aria-label': 'Niveau réussi', 'data-testid': 'result' },
+        { class: 'modal panneau-laque', role: 'dialog', 'aria-modal': 'true', tabindex: -1, 'aria-label': 'Niveau réussi', 'data-testid': 'result' },
         h('h2', {}, titles[stars] ?? 'Bravo !'),
         starsEl,
         h('p', { class: 'small' }, total > 0 ? `Étincelles : ${sparks} / ${total}` : 'Niveau réussi'),
         h(
           'div',
           { class: 'row' },
-          h('button', { class: 'btn secondary', onclick: a.retry, 'data-testid': 'retry' }, 'Rejouer'),
-          h('button', { class: 'btn', onclick: a.next, 'data-testid': 'next' }, 'Suivant'),
+          levier('Rejouer', { compact: true, testid: 'retry', onclick: a.retry }),
+          levier('Suivant', { teinte: 'laque', compact: true, testid: 'next', onclick: a.next }),
+          levier('Carte', { compact: true, onclick: a.map }),
         ),
-        h('div', { class: 'row' }, h('button', { class: 'btn secondary', onclick: a.map }, 'Carte')),
       ),
     );
     this.root.append(this.modal);

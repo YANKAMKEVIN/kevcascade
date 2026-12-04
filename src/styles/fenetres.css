@@ -1,0 +1,36 @@
+/* ---------- Fenêtres : réglages, victoire, alerte de sauvegarde ---------- */
+.modal-back { position: fixed; inset: 0; background: rgba(6, 9, 22, 0.72); display: grid; place-items: center; padding: 20px; animation: fade 0.25s; }
+@keyframes fade { from { opacity: 0; } }
+.modal { width: min(380px, 100%); padding: 20px 18px 18px; text-align: center; position: relative;
+  max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; animation: rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.modal:focus { outline: none; }
+@keyframes rise { from { transform: translateY(30px) scale(0.92); opacity: 0; } }
+.modal h2 { margin: 0 0 6px; font-family: var(--font-title); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--laque-fonce); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+.modal p { margin: 6px 0; }
+.modal .row { display: flex; gap: 12px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.modal :focus-visible { outline-color: var(--nuit); }
+.big-stars { display: flex; justify-content: center; gap: 10px; margin: 10px 0 4px; }
+.big-stars svg { width: 58px; height: 58px; opacity: 0.25; transform: scale(0.6); transition: none; }
+.big-stars svg.on { opacity: 1; animation: star 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; filter: drop-shadow(0 2px 0 rgba(107, 83, 32, 0.7)); }
+@keyframes star { from { transform: scale(0.2) rotate(-40deg); } to { transform: scale(1) rotate(0); } }
+.small { font-size: 13px; font-weight: 700; color: #4a3413; }
+
+/* Réglages : chaque réglage est une rainure gravée avec un petit levier à glissière. */
+.settings-list { display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 12px; }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 8px 12px; border-radius: 4px; font-weight: 800; cursor: pointer;
+  background: rgba(74, 47, 21, 0.1); box-shadow: inset 0 2px 3px rgba(74, 47, 21, 0.3), inset 0 -1px 0 rgba(255, 255, 255, 0.5); }
+.toggle input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 58px; height: 30px; margin: 0; border-radius: 15px; cursor: pointer;
+  background: linear-gradient(180deg, #3a250e, #5a3b18); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.5); transition: background 0.2s; }
+.toggle input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e8e0cc 0 2px, #a99d84 6px, #6d6450); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.5); transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.toggle input:checked { background: linear-gradient(180deg, var(--laiton-fonce), var(--laiton)); }
+.toggle input:checked::after { transform: translateX(28px); background: radial-gradient(circle at 35% 30%, #ffb3a8 0 2px, #de4a3e 6px, var(--laque) 60%, #7e1d16); }
+.toggle input:focus-visible { outline: 3px solid var(--nuit); outline-offset: 3px; }
+
+/* Alerte de sauvegarde : plaque laquée rouge. */
+.save-alert { position: fixed; z-index: 50; left: 50%; transform: translateX(-50%); top: calc(10px + var(--safe-top)); width: min(520px, calc(100% - 24px));
+  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; border-radius: 4px; color: #fff6e6;
+  background: var(--laque-vernie); box-shadow: 0 0 0 2px var(--laiton), 0 3px 0 2px var(--laque-fonce), 0 12px 30px rgba(0, 0, 0, 0.5); animation: drop 0.4s ease-out; }
+.save-alert p { margin: 0; flex: 1; font-weight: 700; font-size: 15px; line-height: 1.35; }
+.save-alert p::before { content: '⚠ '; }
+.save-alert .levier { flex: none; }

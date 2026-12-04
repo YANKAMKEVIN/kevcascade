@@ -3,6 +3,7 @@
  * Le jeu continue en mémoire : le joueur doit savoir que sa progression sera perdue s'il ferme la page.
  */
 import { h } from './dom';
+import { levier } from './habillage/levier';
 
 export const SAVE_ALERT_TEXT = 'Sauvegarde impossible : la mémoire du navigateur est pleine ou bloquée. Ta progression reste gardée tant que cette page est ouverte.';
 
@@ -25,7 +26,7 @@ export class SaveAlert {
       return;
     }
     if (this.el || this.dismissed) return;
-    const close = h('button', { class: 'btn small', 'data-testid': 'save-alert-close', onclick: () => this.dismiss() }, 'Compris');
+    const close = levier('Compris', { compact: true, testid: 'save-alert-close', onclick: () => this.dismiss() });
     this.el = h('div', { class: 'save-alert', role: 'alert', 'data-testid': 'save-alert' }, h('p', {}, SAVE_ALERT_TEXT), close);
     this.root.append(this.el);
   }
