@@ -1,0 +1,43 @@
+/* ---------- Écran titre : le coffret du jouet ----------
+   L'illustration reste en grand ; le menu est un coffret de bois posé devant, sur le côté,
+   avec son enseigne laquée, sa rampe à bille et ses leviers. */
+.title-screen { justify-content: flex-end; align-items: stretch; padding: calc(16px + var(--safe-top)) 14px calc(16px + var(--safe-bottom)); background: #0d1328 center / cover no-repeat; }
+.title-screen::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10, 14, 32, 0) 45%, rgba(10, 14, 32, 0.7)); }
+.title-screen > * { position: relative; }
+
+.coffret {
+  width: min(430px, 100%); align-self: center; padding: 8px 12px 12px; border: 10px solid transparent; border-radius: 8px;
+  background:
+    var(--vis) left 1px top 1px / 10px 10px no-repeat border-box,
+    var(--vis) right 1px top 1px / 10px 10px no-repeat border-box,
+    var(--vis) left 1px bottom 1px / 10px 10px no-repeat border-box,
+    var(--vis) right 1px bottom 1px / 10px 10px no-repeat border-box,
+    linear-gradient(180deg, rgba(27, 42, 74, 0.94), rgba(17, 27, 50, 0.97)) padding-box,
+    var(--fil) border-box,
+    linear-gradient(180deg, #f0d39e, #d2a968 60%, #b98d52) border-box;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4), 0 4px 0 var(--bois-ombre), 0 24px 48px rgba(3, 6, 16, 0.65);
+}
+
+/* Enseigne : planchette laquée clouée de travers, titre en Rye. */
+.coffret__enseigne { margin: 0 0 12px; }
+.logo {
+  display: inline-block; margin: 0 0 0 -2px; padding: 8px 18px 6px; border-radius: 3px; transform: rotate(-1.6deg);
+  font-family: var(--font-title); font-weight: 400; font-size: clamp(34px, 10.5vw, 50px); line-height: 1.05; letter-spacing: 0.01em;
+  color: var(--bois); text-shadow: 0 2px 0 var(--laque-fonce), 0 -1px 0 rgba(255, 255, 255, 0.25);
+  background: var(--vis) left 4px center / 10px 10px no-repeat, var(--vis) right 4px center / 10px 10px no-repeat, var(--laque-vernie);
+  box-shadow: 0 3px 0 var(--laque-fonce), 0 8px 14px rgba(0, 0, 0, 0.45);
+}
+.tagline { margin: 10px 0 0; font-family: 'Fraunces', Georgia, serif; font-style: italic; font-weight: 700; font-size: 15px; line-height: 1.35; color: var(--bois); }
+
+.title-actions { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+/* Compteur à rouleaux : les étoiles gagnées, dans une fenêtre de laiton. */
+.credit.compteur { margin: 14px 0 0; display: flex; justify-content: flex-end; }
+.compteur__rouleaux { padding: 3px 10px; border-radius: 3px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: 0.04em;
+  color: var(--bois); background: linear-gradient(180deg, #0b1122, #1d2a48 50%, #0b1122);
+  box-shadow: 0 0 0 2px var(--laiton), 0 0 0 3px var(--laiton-fonce); }
+
+@media (min-width: 900px) {
+  .title-screen { justify-content: center; padding-left: 7vw; }
+  .coffret { align-self: flex-start; }
+}

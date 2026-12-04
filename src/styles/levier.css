@@ -1,0 +1,62 @@
+/* ---------- Bouton-levier (src/ui/habillage/levier.ts) ----------
+   Une planchette de bois montée sur un levier de laiton : levé au repos, il se prépare au survol
+   ou au clavier et s'abaisse quand on appuie. Transformations seulement. */
+.levier {
+  position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px;
+  padding: 5px 30px 5px 6px; border-radius: 4px; text-align: left; color: var(--nuit);
+  background: var(--bois-verni);
+  box-shadow: var(--relief-bois), 0 4px 0 var(--bois-ombre), 0 9px 16px rgba(5, 8, 20, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+/* Vis de laiton au bout de la planchette. */
+.levier::after { content: ''; position: absolute; right: 9px; top: 50%; width: 10px; height: 10px; margin-top: -5px; background: var(--vis); }
+.levier:active { transform: translateY(3px); box-shadow: var(--relief-bois), 0 1px 0 var(--bois-ombre), 0 4px 8px rgba(5, 8, 20, 0.4); }
+.levier[disabled] { opacity: 0.55; pointer-events: none; }
+
+.levier__mecanisme { position: relative; flex: none; width: 40px; height: 44px; }
+.levier__socle { position: absolute; left: 7px; right: 7px; bottom: 3px; height: 7px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--laiton-clair), var(--laiton) 50%, var(--laiton-fonce)); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.levier__bras { position: absolute; left: 50%; bottom: 9px; width: 5px; height: 27px; margin-left: -2.5px; border-radius: 3px;
+  transform-origin: 50% 100%; transform: rotate(-34deg);
+  background: linear-gradient(90deg, #f6e3a0, var(--laiton) 55%, var(--laiton-fonce));
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.levier__pommeau { position: absolute; left: 50%; top: -9px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffb3a8 0 1.5px, #de4a3e 4px, var(--laque) 60%, #7e1d16);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }
+/* Lueur de Lumi quand la réaction en chaîne passe par ce levier (écran titre, voir cascade.css). */
+.levier__pommeau::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255, 222, 130, 0.95) 0 30%, rgba(255, 207, 90, 0) 70%); }
+.levier__pivot { position: absolute; left: 50%; bottom: 5px; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #f6e3a0, var(--laiton) 55%, var(--laiton-fonce)); box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4); }
+
+.levier:hover .levier__bras, .levier:focus-visible .levier__bras { transform: rotate(-12deg); }
+.levier:active .levier__bras { transform: rotate(50deg); }
+.levier--tire .levier__bras { transform: rotate(38deg); }
+
+.levier__texte { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.levier__libelle { font-weight: 800; font-size: 18px; line-height: 1.15; letter-spacing: 0.01em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45); }
+.levier__note { margin-top: 1px; font-size: 12.5px; font-weight: 700; line-height: 1.2; color: #4a3413; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Planchette laquée rouge : l'action principale. Pommeau de laiton (rouge sur rouge ne se verrait pas). */
+.levier--laque { background: var(--laque-vernie); color: var(--creme-laque);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--laque-fonce), 0 9px 16px rgba(5, 8, 20, 0.45); }
+.levier--laque:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 1px 0 var(--laque-fonce), 0 4px 8px rgba(5, 8, 20, 0.4); }
+.levier--laque .levier__libelle { text-shadow: 0 -1px 0 rgba(80, 10, 5, 0.55); }
+.levier--laque .levier__note { color: var(--creme-laque); }
+.levier--laque .levier__pommeau, .levier--arme .levier__pommeau { background: radial-gradient(circle at 35% 30%, #fff3c4 0 1.5px, var(--laiton-clair) 4px, var(--laiton) 60%, var(--laiton-fonce)); }
+
+/* Levier abaissé pendant la réaction : la planchette passe au bleu nuit laqué (« Arrêter »). */
+.levier--laque.levier--tire { background: var(--nuit-laquee); color: var(--bois);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 0 #0c1428, 0 9px 16px rgba(5, 8, 20, 0.45); }
+.levier--laque.levier--tire .levier__libelle { text-shadow: none; }
+
+/* Confirmation d'effacement : la planchette se laque en rouge. */
+.levier--arme { background: var(--laque-vernie); color: var(--creme-laque); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 0 var(--laque-fonce); }
+.levier--arme .levier__libelle { text-shadow: none; }
+
+.levier--compact { width: auto; min-height: 50px; padding: 3px 28px 3px 2px; gap: 6px; }
+.levier--compact .levier__mecanisme { width: 40px; height: 42px; }
+.levier--compact .levier__bras { height: 22px; }
+.levier--compact .levier__libelle { font-size: 16px; }
+
+.levier:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }

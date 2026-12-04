@@ -12,7 +12,8 @@ test.describe('traversée des écrans', () => {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/');
     await expect(page.getByTestId('title')).toBeVisible();
-    await expect(page.getByTestId('play')).toHaveText('Jouer');
+    await expect(page.getByTestId('play').locator('.levier__libelle')).toHaveText('Lancer la bille');
+    await expect(page.getByTestId('play').locator('.levier__note')).toHaveText('Premier diorama · Premier élan');
     await expect(page.locator('.credit')).toContainText('0 / 72');
 
     // Réglages : les choix sont sauvegardés.
@@ -45,9 +46,10 @@ test.describe('traversée des écrans', () => {
     await expect(page.locator('.level-btn.locked')).toHaveCount(22);
     await expect(page.getByTestId('level-1-2')).toHaveClass(/current/);
 
-    // Retour au titre : « Continuer » ouvre le niveau suivant.
+    // Retour au titre : le levier principal reprend au niveau suivant.
     await page.getByRole('button', { name: 'Retour', exact: true }).click();
-    await expect(page.getByTestId('play')).toHaveText('Continuer');
+    await expect(page.getByTestId('play').locator('.levier__libelle')).toHaveText('Lancer la bille');
+    await expect(page.getByTestId('play').locator('.levier__note')).toHaveText('Reprendre au 1-2 · Zigzag');
     await page.getByTestId('play').click();
     await expect.poll(async () => (await current(page))?.id).toBe('1-2');
     await page.getByTestId('back').click();
