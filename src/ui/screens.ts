@@ -1,27 +1,47 @@
 /** Écran titre, carte des mondes et réglages. */
-import { LEVELS, WORLDS } from '../core/levels';
+import { LEVELS, levelById, WORLDS } from '../core/levels';
 import { continueLevelId, isUnlocked, totalStars } from '../core/progress';
 import type { SaveData, Settings } from '../core/save/save';
 import { h, iconButton } from './dom';
+import { cascade } from './habillage/cascade';
+import { graver, levier } from './habillage/levier';
+import { compteur, ENTREES_TITRE, noteDeReprise, type EntreeId } from './habillage/vocabulaire';
 
 export function titleScreen(save: SaveData, a: { play(): void; map(): void; settings(): void }): HTMLElement {
   const started = Object.keys(save.levels).length > 0;
-  const el = h(
-    'div',
-    { class: 'screen title-screen', 'data-testid': 'title' },
-    h('div', {}, h('h1', { class: 'logo' }, 'Mécanimo'), h('p', { class: 'tagline' }, 'Place, lance… et regarde la réaction en chaîne rallumer les lanternes.')),
+  const next = levelById(continueLevelId(save));
+  const t = totalStars(save);
+  const actions: Record<EntreeId, () => void> = { lancer: a.play, dioramas: a.map, reglages: a.settings };
+  const leviers = ENTREES_TITRE.map((e, rang) =>
+    levier(e.libelle, {
+      teinte: e.id === 'lancer' ? 'laque' : 'bois',
+      testid: e.testid,
+      rang,
+      note: e.id === 'lancer' && next ? noteDeReprise(next.id, next.name, started) : undefined,
+      onclick: actions[e.id],
+    }),
+  );
+  const coffret = h(
+    'section',
+    { class: 'coffret', 'aria-labelledby': 'titre-jeu' },
+    cascade(),
     h(
       'div',
-      { class: 'title-actions' },
-      h('button', { class: 'btn go', onclick: a.play, 'data-testid': 'play' }, started ? 'Continuer' : 'Jouer'),
-      h('button', { class: 'btn secondary', onclick: a.map, 'data-testid': 'open-map' }, 'Niveaux'),
-      h('button', { class: 'btn secondary', onclick: a.settings }, 'Réglages'),
-      h('p', { class: 'credit' }, `Mécanimo · ${totalStars(save).got} / ${totalStars(save).max} étoiles`),
+      { class: 'coffret__enseigne' },
+      h('h1', { class: 'logo', id: 'titre-jeu' }, 'Mécanimo'),
+      h('p', { class: 'tagline' }, 'Place, lance… et regarde la réaction en chaîne rallumer les lanternes.'),
     ),
+    h('nav', { class: 'title-actions', 'aria-label': 'Menu principal' }, ...leviers),
+    h('p', { class: 'credit compteur' }, h('span', { class: 'compteur__rouleaux' }, compteur(t.got, t.max))),
   );
+  const el = h('div', { class: 'screen title-screen', 'data-testid': 'title' }, coffret);
   el.style.backgroundImage = 'url(assets/fond_titre.webp)';
   return el;
 }
+
+/** Cadenas de laiton des dioramas encore fermés (décoratif : le nom du bouton dit « verrouillé »). */
+const CADENAS =
+  '<svg viewBox="0 0 24 24"><path d="M7.5 10V7.5a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="#6b5320" stroke-width="2.4"/><rect x="5" y="10" width="14" height="11" rx="1.5" fill="#b8902f" stroke="#6b5320" stroke-width="1.2"/><circle cx="12" cy="15" r="1.6" fill="#3a2a10"/></svg>';
 
 export function mapScreen(save: SaveData, a: { back(): void; open(id: string): void }): HTMLElement {
   const cur = continueLevelId(save);
@@ -45,7 +65,7 @@ export function mapScreen(save: SaveData, a: { back(): void; open(id: string): v
           'data-testid': `level-${l.id}`,
           onclick: () => unlocked && a.open(l.id),
         },
-        unlocked ? l.id.split('-')[1] ?? l.id : '🔒',
+        unlocked ? h('span', { class: 'level-num' }, l.id.split('-')[1] ?? l.id) : h('span', { class: 'cadenas', 'aria-hidden': 'true', html: CADENAS }),
         stars,
       );
       grid.append(btn);
@@ -69,11 +89,12 @@ export function settingsModal(s: Settings, a: { change(next: Settings): void; re
     return h('label', { class: 'toggle' }, label, input);
   };
   let armed = false;
-  const resetBtn = h('button', { class: 'btn secondary' }, 'Effacer la progression');
+  const resetBtn = levier('Effacer la progression', { compact: true });
   resetBtn.addEventListener('click', () => {
     if (!armed) {
       armed = true;
-      resetBtn.textContent = 'Toucher encore pour confirmer';
+      graver(resetBtn, 'Toucher encore pour confirmer');
+      resetBtn.classList.add('levier--arme');
       return;
     }
     a.reset();
@@ -83,11 +104,11 @@ export function settingsModal(s: Settings, a: { change(next: Settings): void; re
     { class: 'modal-back' },
     h(
       'div',
-      { class: 'modal', role: 'dialog', 'aria-label': 'Réglages' },
+      { class: 'modal panneau-laque', role: 'dialog', 'aria-label': 'Réglages' },
       h('h2', {}, 'Réglages'),
       h('div', { class: 'settings-list' }, toggle('sfx', 'Effets sonores'), toggle('music', 'Musique'), toggle('haptics', 'Vibrations')),
       h('div', { class: 'row' }, resetBtn),
-      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: a.close }, 'Fermer')),
+      h('div', { class: 'row' }, levier('Fermer', { teinte: 'laque', compact: true, onclick: a.close })),
     ),
   );
   back.addEventListener('click', (e) => {

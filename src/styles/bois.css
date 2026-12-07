@@ -1,0 +1,48 @@
+/* ---------- Matière : bois verni, laque rouge, laiton, sur bleu nuit ----------
+   Le jouet mécanique : planches de bois clair au fil visible, pièces laquées, vis et pivots de laiton.
+   Tout est en dégradés CSS (aucune image ajoutée). */
+:root {
+  --laque: #c8372d;
+  --laque-fonce: #8e2119;
+  --bois: #e7c58a;
+  --bois-ombre: #7a5428;
+  --bois-noyer: #4a2f15;
+  --laiton: #b8902f;
+  --laiton-clair: #ecd17a;
+  --laiton-fonce: #6b5320;
+  --nuit: #1b2a4a;
+  --nuit-clair: #2a3d66;
+  --creme-laque: #fbebc8;
+  /* Fil du bois : stries presque horizontales, irrégulières. */
+  --fil: repeating-linear-gradient(177deg, rgba(122, 84, 40, 0) 0 5px, rgba(122, 84, 40, 0.13) 5px 6px, rgba(122, 84, 40, 0) 6px 14px, rgba(122, 84, 40, 0.08) 14px 16px, rgba(122, 84, 40, 0) 16px 23px);
+  --bois-verni: var(--fil), linear-gradient(180deg, #f3d9a6 0%, var(--bois) 48%, #d2a968 100%);
+  --laque-vernie: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 32%), linear-gradient(180deg, var(--laque), #b5302a 45%, #93241c);
+  --nuit-laquee: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0) 45%), linear-gradient(180deg, var(--nuit-clair), var(--nuit));
+  /* Tête de vis en laiton (un seul calque, posé en 10 × 10 px). */
+  --vis: radial-gradient(circle at 40% 36%, #f6e3a0 0 1px, var(--laiton) 2.6px, var(--laiton-fonce) 4.3px, transparent 4.8px);
+  --relief-bois: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -2px 0 rgba(122, 84, 40, 0.35);
+}
+
+/* Bloc de bois (boutons-icônes : retour, tourner, retirer, tout retirer). */
+.bloc {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 5px; color: var(--nuit);
+  background: var(--bois-verni);
+  box-shadow: var(--relief-bois), 0 4px 0 var(--bois-ombre), 0 8px 14px rgba(8, 12, 28, 0.45);
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.bloc svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.5)); }
+.bloc:active { transform: translateY(3px); box-shadow: var(--relief-bois), 0 1px 0 var(--bois-ombre), 0 3px 6px rgba(8, 12, 28, 0.4); }
+
+/* Panneau encadré : planche de bois clair dans un cadre laqué, une vis de laiton à chaque coin. */
+.panneau-laque {
+  border: 9px solid transparent; border-radius: 7px; color: var(--nuit);
+  background:
+    var(--vis) left 1px top 1px / 10px 10px no-repeat border-box,
+    var(--vis) right 1px top 1px / 10px 10px no-repeat border-box,
+    var(--vis) left 1px bottom 1px / 10px 10px no-repeat border-box,
+    var(--vis) right 1px bottom 1px / 10px 10px no-repeat border-box,
+    var(--fil) padding-box,
+    linear-gradient(180deg, #f6e2b6, var(--bois) 60%, #dcb679) padding-box,
+    linear-gradient(180deg, #e05246, var(--laque) 50%, var(--laque-fonce)) border-box;
+  box-shadow: inset 0 0 0 1px rgba(122, 84, 40, 0.35), 0 3px 0 var(--laque-fonce), 0 22px 50px rgba(5, 8, 20, 0.6);
+}

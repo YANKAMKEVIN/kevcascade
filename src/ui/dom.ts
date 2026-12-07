@@ -26,5 +26,5 @@ export const ICONS = {
 } as const;
 
 export function iconButton(icon: keyof typeof ICONS, label: string, onclick: () => void, testid?: string): HTMLButtonElement {
-  return h('button', { class: 'icon-btn', 'aria-label': label, title: label, html: ICONS[icon], onclick, 'data-testid': testid });
+  return h('button', { type: 'button', class: 'bloc', 'aria-label': label, title: label, html: ICONS[icon], onclick, 'data-testid': testid });
 }
